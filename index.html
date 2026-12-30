@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAPTAIN-Regex : repérer et pseudonymiser les données d’un texte</title>
+<meta name="description" content="Repère adresses e-mail, IBAN, identifiants et indicateurs de compromission dans un texte, puis les pseudonymise.">
+<link rel="canonical" href="https://www.captainsoluce.fr/captain-regex">
+<style>
+:where(*,*::before,*::after){box-sizing:border-box}
+html,body{margin:0;padding:0;background:transparent}
+:where(body){font-family:Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.5;color:#212529}
+:where(button,input,select,textarea){font:inherit}
+:where(p){margin:0 0 16px}
+:where(.btn){display:inline-block;padding:7.2px 21.6px;border:1px solid transparent;border-radius:10px;cursor:pointer;text-decoration:none;color:inherit;background:none}
+:where(.btn-primary){background:#da2525;border-color:#da2525;color:#fff}
+:where(.btn-secondary){background:#001a39;border-color:#001a39;color:#fff}
+:where(.btn-outline-secondary){border-color:#001a39;color:#001a39}
+:where(.btn-sm){padding:4px 10px;font-size:14px}
+:where(.form-control,.form-select){display:block;width:100%;padding:6px 12px;border:0;border-radius:6.4px;background:#f0f0f0;color:#212529;font-size:16px}
+:where(.form-range){width:100%}
+#outil{display:flow-root;text-align:center}
+</style>
+</head>
+<body>
+<div id="outil">
+<meta charset="utf-8"/><div id="crx-root">
+<style>
+#crx-root{--c:#0b3d5c;--a:#f0a500;--b:#d7dee5;--ok:#1d7a46;--ko:#b3261e;--mu:#5a6672;--bg:#f4f7f9;
+ display:block;position:relative;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;color:#1c2430;text-align:left;
+ max-width:1000px;margin:0 auto;border:1px solid var(--b);border-radius:12px;padding:20px;background:#fff;box-sizing:border-box;letter-spacing:normal;text-transform:none}
+#crx-root *,#crx-root *::before,#crx-root *::after{box-sizing:border-box}
+#crx-root [hidden]{display:none!important}
+#crx-root h3{margin:0 0 4px;color:var(--c);font-size:1.3rem;font-family:inherit;font-weight:700}
+#crx-root h4{margin:0;font-size:.95rem;color:var(--c);font-family:inherit;font-weight:700}
+#crx-root p{margin:0 0 .6em}
+#crx-root .crx-sub{color:var(--mu);font-size:.9rem}
+#crx-root textarea{display:block;width:100%;min-height:190px;padding:10px;border:1px solid var(--b);border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;resize:vertical;background:#fff;color:inherit;box-shadow:none}
+#crx-root textarea.crx-over{border-color:var(--a);background:#fff8e6}
+#crx-root input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--b);border-radius:8px;font-size:.95rem;font-family:inherit;height:auto;background:#fff;color:inherit;box-shadow:none}
+#crx-root input.crx-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+#crx-root input[type=checkbox]{width:16px;height:16px;margin:0;padding:0;accent-color:var(--c);flex:none}
+#crx-root .crx-bar,#crx-root .crx-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+#crx-root button,#crx-root .crx-btn{border:0;border-radius:8px;padding:8px 13px;font-family:inherit;font-weight:600;font-size:.9rem;line-height:1.2;cursor:pointer;background:var(--c);color:#fff;display:inline-block;box-shadow:none;text-transform:none}
+#crx-root button.crx-sec,#crx-root .crx-btn.crx-sec{background:#e9eef2;color:var(--c)}
+#crx-root button:disabled{opacity:.45;cursor:not-allowed}
+#crx-root button.crx-mini{padding:1px 6px;font-size:.75rem;background:transparent;color:var(--mu);border:1px solid var(--b);border-radius:6px}
+#crx-root .crx-stat{font-size:.8rem;color:var(--mu);margin-left:auto}
+#crx-root .crx-opts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;margin:4px 0 12px}
+#crx-root .crx-opts label,#crx-root .crx-row label{display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;font-weight:400}
+#crx-root .crx-pre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem;margin:6px 0}
+#crx-root .crx-pre button{padding:5px 10px;font-size:.82rem}
+#crx-root .crx-lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin:8px 0}
+#crx-root .crx-cat{border:1px solid var(--b);border-left:4px solid var(--k);border-radius:8px;padding:8px 10px;background:#fff;margin:0;min-width:0}
+#crx-root .crx-cat-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#crx-root .crx-cat-h h4{flex:1}
+#crx-root .crx-row{display:flex;align-items:center;gap:6px;font-size:.86rem;padding:1px 0}
+#crx-root .crx-row label{flex:1;min-width:0}
+#crx-root .crx-row .crx-n{font-size:.75rem;color:var(--mu);min-width:1.5em;text-align:right}
+#crx-root .crx-tag{display:inline-block;padding:0 5px;border-radius:5px;font-size:.7rem;background:#eef1f4;color:var(--mu);margin-left:4px}
+#crx-root details{border:1px solid var(--b);border-radius:8px;padding:8px 12px;margin:10px 0;background:var(--bg)}
+#crx-root summary{cursor:pointer;font-weight:600;color:var(--c);font-size:.92rem}
+#crx-root .crx-cust{display:grid;grid-template-columns:1fr 2.4fr 90px auto;gap:8px;margin-top:8px;align-items:end}
+@media(max-width:700px){#crx-root .crx-cust{grid-template-columns:1fr}}
+#crx-root .crx-l{display:block;font-size:.78rem;font-weight:600;margin-bottom:2px}
+#crx-root .crx-msg{font-size:.88rem;min-height:1.3em;margin:8px 0}
+#crx-root .crx-msg.ko{color:var(--ko)}#crx-root .crx-msg.ok{color:var(--ok)}
+#crx-root .crx-sum{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+#crx-root .crx-chip{font-size:.8rem;padding:2px 8px;border-radius:999px;background:var(--kb);border:1px solid var(--k)}
+#crx-root .crx-tabs{display:flex;gap:4px;border-bottom:2px solid var(--b);margin-top:6px}
+#crx-root .crx-tabs button{background:transparent;color:var(--mu);border-radius:8px 8px 0 0;padding:8px 14px}
+#crx-root .crx-tabs button[aria-selected=true]{background:var(--c);color:#fff}
+#crx-root .crx-panel{border:1px solid var(--b);border-top:0;border-radius:0 0 8px 8px;padding:10px;max-height:520px;overflow:auto;background:#fff}
+#crx-root .crx-hl{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;margin:0;background:transparent;color:inherit;border:0;padding:0}
+#crx-root mark{background:var(--kb);border-bottom:2px solid var(--k);padding:0 1px;border-radius:2px;color:inherit}
+#crx-root .crx-empty{color:var(--mu);font-size:.9rem;padding:8px}
+#crx-root table{width:100%;border-collapse:collapse;font-size:.84rem;margin:4px 0 14px;background:transparent}
+#crx-root th,#crx-root td{border-bottom:1px solid var(--b);padding:5px 8px;text-align:left;vertical-align:top}
+#crx-root th{background:var(--bg);font-weight:600}
+#crx-root td.crx-v{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+#crx-root td.crx-c{text-align:center;white-space:nowrap;width:1%}
+#crx-root .crx-s1{color:var(--ok);font-weight:700}#crx-root .crx-s0{color:var(--ko);font-weight:700}#crx-root .crx-s2{color:#a16207;font-weight:700}
+#crx-root .crx-gh{display:flex;align-items:center;gap:8px;margin-top:6px}
+#crx-root .crx-gh .crx-dot{width:10px;height:10px;border-radius:50%;background:var(--k)}
+#crx-root .crx-note{font-size:.8rem;color:var(--mu);margin-top:10px}
+#crx-root code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:transparent;color:inherit;padding:0}
+#crx-root .k-contact{--k:#3b82f6;--kb:#dbeafe}#crx-root .k-reseau{--k:#16a34a;--kb:#dcfce7}#crx-root .k-ident{--k:#d97706;--kb:#fef3c7}
+#crx-root .k-temps{--k:#7c3aed;--kb:#ede9fe}#crx-root .k-cyber{--k:#dc2626;--kb:#fee2e2}#crx-root .k-divers{--k:#0891b2;--kb:#e0f2fe}#crx-root .k-perso{--k:#ea580c;--kb:#ffedd5}#crx-root .k-sys{--k:#475569;--kb:#e2e8f0}
+</style>
+
+<h3>Extracteur de motifs (regex)</h3>
+<p class="crx-sub">Collez un texte (e-mail, journal, export, page web) : l'outil repère adresses, identifiants, IOC, secrets… et contrôle les clés (Luhn, IBAN, NIR, TVA). <strong>Tout est traité dans votre navigateur : rien n'est envoyé.</strong></p>
+
+<textarea id="crx-txt" spellcheck="false" placeholder="Collez votre texte ici, ou glissez-déposez un fichier .txt, .log, .csv…"></textarea>
+<div class="crx-bar">
+ <button type="button" id="crx-run">Analyser</button>
+ <button type="button" class="crx-sec" id="crx-demo">Texte d'exemple</button>
+ <label class="crx-btn crx-sec">Ouvrir un fichier<input type="file" id="crx-file" hidden="" accept=".txt,.log,.csv,.tsv,.json,.xml,.html,.htm,.md,.eml,.conf,.cfg,.ini,.yml,.yaml,.env,text/*"/></label>
+ <button type="button" class="crx-sec" id="crx-clear">Effacer</button>
+ <span class="crx-stat" id="crx-stat"></span>
+</div>
+<div class="crx-opts">
+ <label><input type="checkbox" id="crx-auto" checked=""/> Analyse automatique</label>
+ <label title="Ignore les numéros dont la clé de contrôle est fausse (SIREN, IBAN, NIR, TVA…)"><input type="checkbox" id="crx-hide" checked=""/> Masquer les clés de contrôle fausses</label>
+ <label title="hxxp → http, [.] → ., [@] → @ avant l&#39;analyse"><input type="checkbox" id="crx-refang"/> Réarmer les IOC désarmés</label>
+ <label title="http → hxxp, . → [.] pour les URL, domaines, IP et e-mails exportés"><input type="checkbox" id="crx-defang"/> Désarmer les IOC à l'export</label>
+</div>
+
+<div class="crx-pre">Présélections :
+ <button type="button" class="crx-sec" data-pre="rgpd">Données personnelles</button>
+ <button type="button" class="crx-sec" data-pre="cyber">Cyber / IOC</button>
+ <button type="button" class="crx-sec" data-pre="ent">Entreprise &amp; finance</button>
+ <button type="button" class="crx-sec" data-pre="tout">Tout</button>
+ <button type="button" class="crx-sec" data-pre="aucun">Aucun</button>
+</div>
+<div class="crx-lib" id="crx-lib"></div>
+
+<details id="crx-det">
+ <summary>Ajouter ma propre regex</summary>
+ <div class="crx-cust">
+  <div><span class="crx-l">Nom</span><input type="text" id="crx-cname" placeholder="N° de dossier"/></div>
+  <div><span class="crx-l">Motif (syntaxe JavaScript, sans les /)</span><input type="text" class="crx-mono" id="crx-csrc" placeholder="\bDOS-\d{6}\b" spellcheck="false"/></div>
+  <div><span class="crx-l">Options</span><input type="text" class="crx-mono" id="crx-cflags" value="i" placeholder="i, m, s, u" spellcheck="false"/></div>
+  <div><button type="button" id="crx-cadd">Ajouter</button></div>
+ </div>
+ <div class="crx-msg" id="crx-cmsg"></div>
+ <p class="crx-note">Les regex perso sont conservées dans ce navigateur uniquement. Le bouton ⧉ d'un motif de la bibliothèque copie sa regex ici pour l'adapter.</p>
+</details>
+
+<div class="crx-msg" id="crx-msg"></div>
+<div class="crx-sum" id="crx-sum"></div>
+
+<div class="crx-tabs" role="tablist">
+ <button type="button" role="tab" data-tab="hl" aria-selected="true">Texte surligné</button>
+ <button type="button" role="tab" data-tab="val" aria-selected="false">Valeurs trouvées</button>
+ <button type="button" role="tab" data-tab="ano" aria-selected="false">Texte pseudonymisé</button>
+</div>
+<div class="crx-panel" id="crx-p-hl"><div class="crx-hl" id="crx-hl"><div class="crx-empty">Les correspondances apparaîtront ici.</div></div></div>
+<div class="crx-panel" id="crx-p-val" hidden=""><div id="crx-val"></div></div>
+<div class="crx-panel" id="crx-p-ano" hidden="">
+ <textarea id="crx-ano" readonly="" spellcheck="false"></textarea>
+ <p class="crx-note">Chaque valeur est remplacée par un jeton stable (<code>[EMAIL_1]</code>, <code>[IBAN_2]</code>…) : une même valeur garde le même jeton. C'est une <strong>pseudonymisation</strong>, pas une anonymisation : tant que la table de correspondance existe, les données restent personnelles au sens du RGPD (art. 4.5 et considérant 26). Seuls les motifs cochés sont remplacés. Un nom de personne est repéré s’il suit une civilité (M., Mme…) ou commence par un prénom courant de la liste intégrée ; une adresse, si elle commence par un numéro et un type de voie. Un nom rare, un surnom ou une adresse incomplète peuvent passer : relisez avant de partager.</p>
+</div>
+
+<div class="crx-btns">
+ <button type="button" class="crx-sec" id="crx-csv" disabled="">Résultats (.csv)</button>
+ <button type="button" class="crx-sec" id="crx-json" disabled="">Résultats (.json)</button>
+ <button type="button" class="crx-sec" id="crx-misp" disabled="" title="Colonnes value, type, category, to_ids, comment ; IP privées et CVE avec to_ids = 0 ; secrets et données personnelles exclus">IOC pour MISP (.csv)</button>
+ <button type="button" class="crx-sec" id="crx-copy" disabled="">Copier les valeurs</button>
+ <button type="button" class="crx-sec" id="crx-anotxt" disabled="">Texte pseudonymisé (.txt)</button>
+ <button type="button" class="crx-sec" id="crx-map" disabled="">Table de correspondance (.csv)</button>
+</div>
+<p class="crx-note">Limites : une regex repère une <em>forme</em>, pas une vérité. Les contrôles de clé éliminent la plupart des faux positifs sur les identifiants, mais un numéro de version peut ressembler à une IP, et un nom de fichier à un domaine (motifs marqués « bruyant », décochés par défaut). Un ✓ signifie « clé cohérente », pas « numéro attribué ». Les clés TVA alphanumériques et l'existence réelle d'un SIREN ne se vérifient qu'en ligne (VIES, annuaire INSEE).</p>
+
+<script>
+(function(){
+"use strict";
+var R=document.getElementById('crx-root');
+if(!R||R.getAttribute('data-ok'))return;R.setAttribute('data-ok','1');
+function $(id){return R.querySelector('#crx-'+id)}
+var S=String.raw;
+var CATS=[['contact','Contact & personnes'],['reseau','Réseau'],['ident','Identifiants & finances'],['temps','Dates & heures'],['cyber','Cybersécurité & secrets'],['sys','Systèmes & journaux'],['divers','Divers'],['perso','Mes regex']];
+/* Rend une liste de mots insensible à la casse sans le drapeau i (qui fausserait \p{Lu}). */
+function ci(w){return w.replace(/[a-zàâäçéèêëîïôöùûü]/g,function(c){return'['+c+c.toUpperCase()+']'})}
+var VOIE=ci('rue|avenue|av\\.|boulevard|bd|place|pl\\.|chemin|allée|allee|impasse|route|rte|quai|cours|square|résidence|residence|lotissement|faubourg|chaussée|chaussee|passage|voie|sentier|hameau|lieu-dit|esplanade|promenade|parvis|rond-point|cité|cite|villa|mail');
+var SEP=S`[ \u00a0]?`;
+var AMT=S`\d{1,3}(?:[ \u00a0.]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?`;
+/* ~1 400 prénoms courants FR et EN (liste compilée, non exhaustive) ; AMB = aussi noms communs ou lieux */
+var NAMES='aaron|abdel|abdelkader|abdou|abel|abigail|achille|adam|addison|adel|adele|adja|adrien|agathe|agnes|ahmed|aicha|aiden|alain|alan|alassane|alban|albane|albert|alejandro|alessandro|alex|alexander|alexandra|alexandre|alexia|alexis|alfie|alfred|ali|alice|alicia|aline|aliou|alison|alix|allen|allison|alphonse|alyssa|amanda|amandine|amaury|amber|ambre|ambroise|amelia|amelie|aminata|amine|amit|amy|anaelle|anais|anatole|andre|andrea|andree|andrew|andy|angela|angele|angelique|anis|ann|anna|annabelle|annaelle|anne|anne-claire|anne-laure|anne-marie|anne-sophie|annette|annick|annie|anouk|anselme|anthony|antoine|antoinette|antonin|antonio|apolline|april|archie|aria|ariane|ariel|aristide|arjun|arlette|armand|armelle|arnaud|arsene|arthur|asher|ashlee|ashley|assa|aubrey|audrey|auguste|augustin|augustine|aurelie|aurelien|aurora|aurore|austin|autumn|ava|avery|awa|axel|axelle|aya|ayden|aymeric|ayoub|badr|baptiste|barbara|barry|barthelemy|basile|bastien|beatrice|becky|bella|ben|benedicte|benjamin|benoist|benoit|berangere|berenice|bernadette|bernard|berthe|bertrand|beth|bethany|betty|beverly|bilal|bill|billy|binta|blaise|blake|blanche|bob|bobby|bonnie|boris|boubacar|brad|bradley|brahim|brandon|brayden|brenda|brendan|brent|brett|brian|brianna|brice|bridget|brigitte|brittany|brittney|brooklyn|bruce|brune|bruno|bryan|caitlin|caleb|callum|calvin|camelia|cameron|camille|capucine|carl|carla|carlos|carol|carole|caroline|carolyn|carter|casimir|cassandra|cassandre|catherine|cathy|cecile|cecilia|cedric|celeste|celestin|celia|celine|chad|chantal|charles|charlie|charline|charlotte|chase|cheikh|chelsea|chen|cheryl|chloe|chris|christelle|christian|christiane|christina|christine|christophe|christopher|cindy|claire|clara|clarence|clarisse|claude|claudia|claudine|clemence|clement|clive|clotilde|clovis|cody|cole|colette|colin|coline|colleen|colton|come|connie|connor|constance|constant|cooper|cora|coralie|corentin|corey|corine|corinne|courtney|craig|crystal|curtis|cynthia|cyprien|cyril|cyrille|daisy|dale|dalila|damien|dan|daniel|daniela|daniele|danielle|danny|daphne|darnell|darren|dave|david|dawn|dean|deborah|debra|declan|delilah|delphine|denis|denise|dennis|derek|derrick|deshawn|desire|destiny|diana|diane|didier|diego|dimitri|djamel|djamila|dominic|dominique|don|donald|donatien|donna|doris|dorothee|dorothy|douglas|dounia|drew|duncan|dustin|dylan|earl|easton|ed|eddie|eden|edgar|edith|edmond|edna|edouard|edward|edwige|edwin|elea|eleanor|elena|eleonore|elias|elijah|eliott|elisa|elisabeth|elise|eliza|elizabeth|ella|ellen|ellie|elliot|elliott|elodie|eloise|elsa|elsie|emeline|emile|emilia|emilie|emilien|emily|emma|emmanuel|emmett|emmy|enora|enzo|eric|erica|erika|erin|ernest|erwan|esteban|estelle|esther|ethan|ethel|etienne|eugene|eugenie|eva|evan|eve|evelyn|evelyne|everett|everly|evie|ewen|ezra|fabian|fabien|fabienne|fabiola|fabrice|faith|fanny|farah|farid|fatima|fatma|fatoumata|faustine|faye|felicity|felix|fernand|fernando|finley|fiona|firmin|flavie|fleur|flora|florence|florent|florentin|florian|fouad|frances|francesco|francine|francis|franck|francois|francoise|frank|frankie|franklin|fred|freddie|frederic|frederique|freya|gabin|gabriel|gabrielle|gael|gaelle|gaetan|gail|garance|gareth|gary|gaspard|gaston|gatien|gauthier|gautier|gavin|gemma|genevieve|geoffroy|george|georges|georgia|gerald|gerard|germain|germaine|gervais|ghislain|ghislaine|gianna|gilbert|gilles|gina|ginette|giovanni|gisele|giulia|gladys|glen|glenn|gloria|gonzague|gordon|grace|graham|grant|gratien|grayson|greg|gregoire|gregory|guillaume|gustave|guy|gwen|gwenael|gwenaelle|gwendoline|gwendolyn|gwenn|gwladys|habib|hakim|hamid|hamza|hank|hanna|hannah|harold|harper|harriet|harrison|harry|harvey|hassan|hawa|hayden|hayley|hazel|heather|hector|heidi|helen|helena|helene|heloise|henri|henriette|henry|herbert|herman|herve|hicham|hilary|hillary|hind|hippolyte|hiroshi|hocine|hollie|holly|honore|hope|hortense|howard|hubert|hudson|hugh|hugo|hugues|huguette|hunter|ian|ibrahim|ibrahima|idriss|ignace|ilan|ilona|ilyes|imane|imogen|imran|inaya|ines|ingrid|irene|irenee|iris|isaac|isabel|isabella|isabelle|isaiah|isaure|isla|ismael|issa|ivy|jace|jacinthe|jack|jacob|jacqueline|jacques|jade|jake|jamal|jamel|james|jamie|jane|janet|janice|janine|jared|jasmine|jason|jasper|javier|jaxon|jay|jayden|jean|jean-baptiste|jean-charles|jean-christophe|jean-claude|jean-francois|jean-guy|jean-jacques|jean-louis|jean-luc|jean-marc|jean-marie|jean-michel|jean-noel|jean-paul|jean-philippe|jean-pierre|jean-remi|jean-yves|jeanine|jeanne|jeannine|jeff|jeffery|jeffrey|jemima|jen|jennifer|jenny|jeremie|jeremy|jerome|jerry|jesse|jessica|jill|jim|jimmy|joachim|joan|joanna|joanne|joao|jocelyn|jocelyne|joe|joel|joelle|joey|johan|johanna|john|johnny|jon|jonah|jonathan|jordan|jordane|jordi|jorge|jose|joseph|josephine|josette|josh|joshua|josiah|josiane|josselin|josue|joy|joyce|juan|jude|judith|judy|jules|julia|julian|julie|julien|julienne|juliette|june|justin|justine|kader|kadiatou|kahina|kai|kaitlin|kaitlyn|kamel|kara|karen|karim|karima|karine|kate|katherine|kathleen|kathryn|kathy|katia|katie|katrina|kayla|kaylee|keith|kelly|kelsey|ken|kendra|kenji|kenneth|kenzo|kerry|kevin|khadija|khady|khalid|kieran|killian|kim|kimberly|kira|kirsty|kristen|kristin|kyle|kylian|kylie|lacey|laetitia|lahcen|lambert|lamine|lana|lance|landon|lara|larbi|larry|laura|laure|lauren|laurence|laurent|lauriane|laurie|lawrence|layla|lea|leah|leana|leandre|leane|leanne|lee|leila|lena|leo|leon|leonard|leonie|leonore|leopold|leroy|lesley|leslie|levi|lewis|li|liam|lila|lilia|lilian|liliane|lillian|lilly|lilou|lily|lina|lincoln|linda|lindsay|lindsey|lionel|lisa|lise|liz|lloyd|logan|loic|lois|lola|lorene|lorenzo|lori|loris|lorraine|lothaire|lou|louane|louis|louise|luc|luca|lucas|lucie|lucien|lucienne|lucile|lucille|lucy|ludivine|ludovic|ludwig|luis|luke|luna|lydia|lydie|lyes|lyna|lætitia|mabel|mackenzie|madeleine|madeline|madison|mae|mael|maelle|maelys|maeva|magali|magalie|maggie|maia|maiwenn|malcolm|malik|malika|mallory|malo|mamadou|mame|manel|manon|manuel|marc|marc-antoine|marceau|marcel|marcelle|marcellin|marcia|marcus|margaret|margaux|margot|marguerite|maria|mariam|marianne|marie|marie-ange|marie-anne|marie-christine|marie-claude|marie-france|marie-helene|marie-jose|marie-laure|marie-line|marie-noelle|marie-paule|marie-pierre|marie-therese|marilyn|marina|marine|mario|marion|marius|marjorie|mark|marlene|marshall|martha|marthe|martin|martine|marvin|mary|maryam|marylene|maryline|maryse|mason|mateo|matheo|mathias|mathieu|mathilda|mathilde|mathis|matilda|matt|matteo|matthew|matthias|matthieu|maud|maureen|maurice|max|maxence|maxime|maximilien|maxine|maxwell|may|maya|medhi|meg|megan|mehdi|melanie|melina|melisande|melissa|melodie|melvin|mercedes|meriem|mia|micah|michael|michel|michel-ange|michele|michelle|mickael|miguel|mike|mila|mildred|miles|millie|mina|minh|miranda|mireille|miriam|mitchell|modou|mohamed|mohammed|molly|mona|monica|monique|morgan|morgane|mounir|mourad|moussa|muhammad|muriel|murielle|murray|mustafa|mustapha|myles|myriam|nabil|nacer|nadege|nadia|nadine|nael|nancy|naomi|narcisse|nassim|natacha|natalie|natasha|nate|nathalie|nathan|nathanael|nawel|ndeye|neil|nelly|nestor|neville|nguyen|nicholas|nick|nicolas|nicole|nigel|nina|ninon|noa|noah|noe|noel|noelle|noemie|nolan|nolwenn|nora|norah|norbert|nordine|norma|norman|nour|noureddine|nova|oceane|octave|odette|odile|olive|oliver|olivia|olivier|omar|ombeline|ophelie|oscar|oumou|ousmane|owen|pacome|paige|paisley|paloma|pamela|pascal|pascale|pat|patrice|patricia|patrick|paul|paula|paule|paulette|pauline|paulo|pearl|pedro|peggy|penelope|penny|percy|perrine|peter|phil|philip|philippa|philippe|philippine|phoebe|phyllis|pierre|pierre-alexandre|pierre-louis|pierre-yves|pierrette|poppy|preston|prisca|priscilla|prosper|quentin|quinn|rachael|rachel|rachid|rachida|rafael|rahul|raj|ralph|ramatoulaye|randall|randy|rania|raoul|raphael|ray|rayan|raymond|raymonde|rebecca|reda|regine|regis|reid|remi|remy|renaud|rene|renee|reuben|rex|rhett|rhys|riad|ricardo|richard|rick|ricky|riley|rim|rita|rob|robert|robin|robyn|rodney|rodolphe|rodrigue|roger|roland|rolande|romain|roman|romane|romuald|romy|ron|ronald|ronan|rory|rosa|rosalie|rose|roseline|rosemary|rosie|rosine|ross|rowan|roxanne|roy|rozenn|ruben|ruby|rudi|rudy|rufus|russell|ruth|ryad|ryan|ryder|sabine|sabrina|sacha|sadie|safia|said|salim|sally|salma|salome|sam|samantha|sami|samia|samir|samira|samuel|sana|sandra|sandrine|sanjay|sara|sarah|sasha|savannah|sawyer|scarlett|scott|sean|sebastian|sebastien|segolene|sekou|selena|selene|selma|serena|serge|sergio|seth|severine|shane|shannon|sharon|sheila|shirley|sidney|sidonie|sienna|siham|silas|simon|simone|sixtine|skylar|slimane|sofia|sofiane|soizic|solange|solene|solenn|sonia|sophia|sophie|soraya|souleymane|soumaya|spencer|stacey|stanley|stefan|stella|stephane|stephanie|stephen|sterling|steve|steven|stewart|stuart|sue|summer|susan|susanna|suzanne|suzon|sybille|sydney|sylvain|sylvestre|sylvia|sylviane|sylvie|tamara|tanguy|tania|tara|tatiana|taylor|ted|teddy|teresa|terrence|terry|tessa|thaddee|thais|thanh|thea|theo|theodore|theophile|theresa|therese|thibaud|thibault|thibaut|thierry|thomas|tiffany|tim|timeo|timothee|timothy|tina|tiphaine|titouan|tobias|toby|todd|tom|tommy|tony|tracey|tracy|travis|trevor|trinity|tristan|troy|tucker|tyler|typhaine|tyrone|ulysse|urbain|ursula|valentin|valentina|valentine|valere|valerie|valery|vanessa|vanina|vaughn|vera|vernon|veronica|veronique|victoire|victor|victoria|victorine|vikram|vince|vincent|violet|violette|virginia|virginie|vivian|viviane|vivienne|wade|walid|walter|warren|wassila|wayne|wei|wendy|wesley|whitney|wilbur|wilfried|will|william|willie|willow|wilson|winifred|winston|wyatt|xavier|yacine|yael|yaelle|yamina|yanis|yann|yannick|yasmina|yasmine|yassine|yoann|yohann|yolaine|yolande|younes|youssef|yvan|yves|yves-marie|yvette|yvonne|zach|zachariah|zacharie|zachary|zahra|zakaria|zane|zara|zelie|zineb|zinedine|zion|zoe|zohra';
+var AMB='ambre|ange|angel|april|aurora|austin|autumn|avery|bill|blanche|bob|brooklyn|carter|chase|chelsea|constance|constant|cooper|daisy|dawn|desire|don|eden|faith|faye|fleur|florence|france|georgia|grace|grant|guy|harper|hazel|hope|hudson|hunter|iris|ivy|jade|jordan|joy|june|kai|lance|lee|lily|lincoln|lorraine|lou|luna|madison|mae|marine|mark|marshall|mason|max|may|mia|nick|noel|nova|olive|paige|paris|pat|pearl|penny|prudence|quinn|ray|rex|riley|rose|rowan|roy|ruby|savannah|sky|stella|sterling|sue|summer|sydney|taylor|victoire|victoria|violet|virginia|wade|warren|will|wilson';
+/* Ordre du tableau = priorité en cas de chevauchement (le premier l'emporte). */
+var LIB=[
+{id:'pem',cat:'cyber',label:'Clé privée (PEM)',tag:'CLE_PRIVEE',src:S`-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----[\s\S]*?-----END (?:[A-Z0-9]+ )*PRIVATE KEY-----`,flags:'',val:'pem',def:1},
+{id:'api',cat:'cyber',label:"Jetons et clés d'API",tag:'JETON',src:S`\b(?:(?:AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255}|glpat-[A-Za-z0-9_-]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}|[sr]k_(?:live|test)_[0-9A-Za-z]{16,}|AIza[0-9A-Za-z_-]{35}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}|npm_[A-Za-z0-9]{36}|pypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}|hf_[A-Za-z0-9]{34,}|SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}|shp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}|key-[0-9a-zA-Z]{32}|dop_v1_[a-f0-9]{64}|hvs\.[A-Za-z0-9_-]{24,}|\d{8,10}:AA[A-Za-z0-9_-]{33})(?![A-Za-z0-9_-])`,flags:'',val:'api',def:1,hint:'AWS, GitHub, GitLab, Slack, Stripe, Google, OpenAI, Anthropic, npm, PyPI, Hugging Face, SendGrid, Shopify, Mailgun, DigitalOcean, Vault, Telegram'},
+{id:'jwt',cat:'cyber',label:'Jeton JWT',tag:'JWT',src:S`\beyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]*`,flags:'',val:'jwt',def:1,hint:"Décode l'en-tête : algorithme, alerte sur alg « none », date d'expiration"},
+{id:'attaque',cat:'sys',label:"Charge d'attaque web",tag:'ATTAQUE',src:S`<\s*script\b[^>]{0,100}>[^<\n]{0,200}(?:<\/\s*script\s*>)?|%3C\s*script|\bjavascript\s*:|<\s*(?:img|svg|iframe|body)\b[^>]{0,100}\bon\w+\s*=|\bunion(?:\s|\+|%20)+(?:all(?:\s|\+|%20)+)?select\b|['"](?:\s|\+|%20)*(?:or|and)(?:\s|\+|%20)+['"]?\d+['"]?(?:\s|\+|%20)*=(?:\s|\+|%20)*['"]?\d+|\b(?:sleep|benchmark|pg_sleep)\s*\(\s*\d+\s*\)|\bwaitfor\s+delay\s+'|\binformation_schema\b|\bxp_cmdshell\b|(?:(?:\.\.|%2e%2e|%252e%252e)(?:\/|\\|%2f|%5c|%252f)){2,}[^\s"'?&<>]*|\/etc\/(?:passwd|shadow)\b|(?:%24%7B|\$%7B|%24\{)(?:jndi|%24%7B|lower|upper|env|::-)[^\s\"&]{0,200}|\$\{\s*(?:jndi\s*:|(?:[^{}\s]{0,30}\$\{[^{}\s]{0,30}\}){2,})[^\s"]*|(?:;|\|\|?|&&|\$\()\s*(?:wget|curl|nc|ncat|bash|powershell|whoami|uname\s+-a|cat\s+\/etc\/)\b|\{\{\s*\d+\s*\*\s*\d+\s*\}\}|\b(?:eval|assert|system|passthru|shell_exec)\s*\(\s*(?:base64_decode|\$_(?:GET|POST|REQUEST|COOKIE))`,flags:'i',val:'attaque',def:1,hint:'Signatures naïves : XSS, injection SQL, traversée de répertoire, Log4Shell, injection de commande, SSTI, webshell PHP. Un attaquant les contourne facilement : ne remplace pas un WAF.'},
+{id:'webhook',cat:'cyber',label:'URL de webhook (Slack, Discord, Teams)',tag:'WEBHOOK',src:S`https:\/\/(?:hooks\.slack\.com\/(?:services|workflows|triggers)\/[A-Za-z0-9\/_-]{20,}|(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+|[\w-]+\.webhook\.office\.com\/webhookb2\/[^\s"'<>]+|outlook\.office\.com\/webhook\/[^\s"'<>]+|[\w-]+\.logic\.azure\.com[^\s"'<>]*sig=[^\s"'<>&]+)`,flags:'',val:'webhook',def:1,hint:'Quiconque possède l’URL peut publier dans le canal : à régénérer si exposée'},
+{id:'connstr',cat:'cyber',label:'Chaîne de connexion avec secret',tag:'CONNEXION',src:S`\bDefaultEndpointsProtocol=https?;AccountName=[^;\s"']+;AccountKey=[A-Za-z0-9+\/=]{40,}(?:;[^\s"']*)?|[?&]sv=\d{4}-\d{2}-\d{2}&[^\s"'<>]*?\bsig=[A-Za-z0-9%+\/=]{20,}|\b(?:Server|Data Source|Host|Address|Addr|Network Address)\s*=\s*[^;\n"']+;(?:[^;\n"']*;){0,10}?\s*(?:Password|Pwd)\s*=\s*[^;\n"']+|\bjdbc:[a-z0-9]+:[^\s"']*?(?:password|pwd)=[^\s&;"']+|"type"\s*:\s*"service_account"`,flags:'i',val:'connstr',def:1,hint:'SQL Server / ODBC, Azure Storage, jetons SAS Azure, JDBC, compte de service Google Cloud'},
+{id:'basic',cat:'cyber',label:'En-tête d’authentification HTTP',tag:'AUTH_HTTP',src:S`\bAuthorization\s*:\s*(?:Basic\s+[A-Za-z0-9+\/]{4,}={0,2}|Bearer\s+[A-Za-z0-9._~+\/-]{16,}=*)|\bBasic\s+[A-Za-z0-9+\/]{8,}={0,2}(?![A-Za-z0-9+\/=])`,flags:'',val:'basic',def:1,hint:'Basic = identifiant:mot de passe simplement encodés en Base64 ; Bearer = jeton de session'},
+{id:'credurl',cat:'cyber',label:'Identifiants dans une URL',tag:'URL_IDENT',src:S`\b[a-z][a-z0-9+.-]*://[^\s:/@]+:[^\s/@]+@[^\s/?#]+`,flags:'i',val:'credurl',def:1,hint:'ftp://user:motdepasse@hote'},
+{id:'pwd',cat:'cyber',label:'Mot de passe / secret en clair',tag:'SECRET',src:S`(?<![\w.-])[\w.-]{0,30}?(?:pass(?:word|wd|phrase)?|pwd|mot[ _-]?de[ _-]?passe|mdp|secret|api[_-]?key|access[_-]?key|token)["']?\s*[:=]\s*["']?[^\s"',;]{4,}`,flags:'i',val:'pwd',def:1,hint:'password=…, admin_passwd = …, DB_PASSWORD=…, "api_key": "…"'},
+{id:'civ',cat:'contact',label:'Nom précédé d\u2019une civilité',tag:'PERSONNE',src:S`(?<!\p{L})(?:M\.|MM\.|Mmes?|Mlle|Monsieur|Madame|Mademoiselle|Me|Ma[îi]tre|Dr|Docteur|Pr|Professeur)\.?[ \u00a0]+(?:\p{Lu}[\p{Ll}'’-]+[ \u00a0]+){0,2}\p{Lu}[\p{L}'’-]*\p{L}`,flags:'u',val:'',def:1,hint:'M. Dupont, Mme Jeanne Martin, Me Durand. Un nom sans civilité n\u2019est pas repérable par regex.'},
+{id:'adresse',cat:'contact',label:'Adresse postale (France)',tag:'ADRESSE',src:S`(?<![\p{L}\d])\d{1,4}(?:[ \u00a0]?(?:bis|ter|quater|[A-D]))?,?[ \u00a0]+(?:${VOIE})[ \u00a0]+[^\n,;()<>]{2,60}?(?=[,;()<>\n]|[ \u00a0]+\d{5}(?!\d)|$)(?:,?[ \u00a0]+\d{5}[ \u00a0]+\p{Lu}[\p{L}'’-]*(?:[ -](?:(?:sur|sous|en|le|la|les|lès|de|du|des|aux?)[ -])*\p{Lu}[\p{L}'’-]*){0,3})?`,flags:'mu',val:'',def:1,hint:'12 rue de la Paix, 80000 Amiens ; n° + type de voie + nom (+ code postal et ville)'},
+{id:'nom',cat:'contact',label:'Prénom + nom (dictionnaire)',tag:'PERSONNE',src:S`(?<![\p{L}\p{N}_@.'’-])(?<!(?:Saint|Sainte|St|Ste|Mont|Port|Fort|Cap|Pont)[  -])\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?(?:[  ]+\p{Lu}\.)?[  ]+(?:(?:de|du|des|van|von|der|den|da|di|del|le|la|d['’]|O['’])[  ]?)*(?:Mc|Mac)?\p{Lu}[\p{L}'’]*(?:-\p{Lu}[\p{L}'’]*)?(?:[  ]+\p{Lu}{2,}[\p{Lu}'’-]*)?(?![\p{L}\p{N}])|(?<![\p{L}\p{N}_])\p{Lu}{2,}[\p{Lu}'’-]*(?:[  ]+\p{Lu}{2,}[\p{Lu}'’-]*)?[  ]+\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?(?![\p{L}\p{N}])|(?<=(?:Bonjour|Bonsoir|Salut|Coucou|Cher|Chère|Hello|Hi|Dear|Hey|Merci|Thanks)[  ,]+)\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?(?=[  ]*[,!.;:\n]|$)`,flags:'mu',val:'prenom',retry:1,def:1,hint:'« Jean Dupont », « DUPONT Jean », « Bonjour Marie, » : le premier mot doit être un des ~1 400 prénoms français et anglais courants intégrés (liste non exhaustive). Prénoms ambigus (Rose, Grace, Will…) marqués « ? ».'},
+{id:'mrz',cat:'ident',label:'Bande MRZ (passeport, carte d’identité)',tag:'MRZ',src:S`(?<![A-Z0-9<])[A-Z0-9<]{30,44}(?![A-Z0-9<])`,flags:'',val:'mrz',def:1,hint:'Lignes lisibles par machine en bas des pièces d’identité (texte issu d’un OCR)'},
+{id:'nir',cat:'ident',label:'N° de sécurité sociale (NIR)',tag:'NIR',src:S`(?<!\d[ \u00a0]?)[12]${SEP}\d{2}${SEP}(?:0[1-9]|1[0-2]|[2-9]\d)${SEP}(?:\d{2}|2[AB])${SEP}\d{3}${SEP}\d{3}${SEP}\d{2}(?![ \u00a0]?\d)`,flags:'i',val:'nir',def:1,hint:'15 caractères avec clé ; contrôle modulo 97 (Corse 2A/2B gérée)'},
+{id:'iban',cat:'ident',label:'IBAN',tag:'IBAN',src:S`\b[A-Z]{2}\d{2}(?:${SEP}[A-Z0-9]{4}){2,7}(?:${SEP}[A-Z0-9]{1,3})?\b`,flags:'',val:'iban',def:1,hint:'Contrôle modulo 97 et longueur par pays'},
+{id:'siret',cat:'ident',label:'SIRET',tag:'SIRET',src:S`(?<!\d[ \u00a0]?)\d{3}${SEP}\d{3}${SEP}\d{3}${SEP}\d{5}(?![ \u00a0]?\d)`,flags:'',val:'siret',def:1,hint:'14 chiffres, contrôle de Luhn (exception La Poste gérée)'},
+{id:'siren',cat:'ident',label:'SIREN',tag:'SIREN',src:S`(?<!\d[ \u00a0]?)\d{3}${SEP}\d{3}${SEP}\d{3}(?![ \u00a0]?\d)`,flags:'',val:'siren',def:1,hint:'9 chiffres, contrôle de Luhn'},
+{id:'tva',cat:'ident',label:'N° TVA intracommunautaire FR',tag:'TVA',src:S`\bFR${SEP}[0-9A-HJ-NP-Z]{2}${SEP}\d{3}${SEP}\d{3}${SEP}\d{3}(?!\d)`,flags:'',val:'tva',def:1,hint:'Clé numérique vérifiée : (12 + 3 × (SIREN mod 97)) mod 97'},
+{id:'rib',cat:'ident',label:'RIB (clé vérifiée)',tag:'RIB',src:S`(?<!\d)\d{5}${SEP}\d{5}${SEP}[0-9A-Z]{11}${SEP}\d{2}(?![  ]?\d)`,flags:'',val:'rib',def:1,hint:'Banque, guichet, compte, clé : clé RIB contrôlée'},
+{id:'spi',cat:'ident',label:'Numéro fiscal (SPI)',tag:'NUM_FISCAL',src:S`(?<!\d[  ]?)[0-3]\d${SEP}\d{2}${SEP}\d{3}${SEP}\d{3}${SEP}\d{3}(?![  ]?\d)`,flags:'',val:'spi',def:1,hint:'13 chiffres ; les 3 derniers sont une clé (10 premiers chiffres modulo 511)'},
+{id:'passeport',cat:'ident',label:'N° de passeport (FR)',tag:'PASSEPORT',src:S`(?<![\w])\d{2}[A-Z]{2}\d{5}(?![\w])`,flags:'',val:'',ctx:S`passe?port`,creq:1,def:1,hint:'Retenu seulement si « passeport » figure juste avant'},
+{id:'cni',cat:'ident',label:'N° de carte d’identité (FR)',tag:'CNI',src:S`(?<![\w])(?:\d{12}|(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{9})(?![\w])`,flags:'',val:'cni',ctx:S`carte\s+(?:nationale\s+)?d['’]\s*identit|\bCNI\b|identity\s+card|titre\s+d['’]\s*identit`,creq:1,def:1,hint:'Ancien format (12 chiffres) et nouveau (9 caractères), seulement si « carte d’identité » ou « CNI » figure juste avant'},
+{id:'rpps',cat:'ident',label:'N° RPPS (santé)',tag:'RPPS',src:S`(?<!\d)[18]\d{10}(?!\d)`,flags:'',val:'',ctx:S`\bRPPS\b`,creq:1,def:1,hint:'Professionnel de santé ; seulement si « RPPS » figure juste avant'},
+{id:'adeli',cat:'ident',label:'N° ADELI (santé)',tag:'ADELI',src:S`(?<!\d)\d{9}(?!\d)`,flags:'',val:'',ctx:S`\bADELI\b`,creq:1,def:1,hint:'Seulement si « ADELI » figure juste avant'},
+{id:'finess',cat:'ident',label:'N° FINESS (établissement de santé)',tag:'FINESS',src:S`(?<![\w])\d{2}[0-9AB]\d{6}(?![\w])`,flags:'',val:'',ctx:S`\bFINESS\b`,creq:1,def:0,hint:'Seulement si « FINESS » figure juste avant'},
+{id:'rna',cat:'ident',label:'N° RNA (association)',tag:'RNA',src:S`\bW\d{9}\b`,flags:'',val:'',def:1,hint:'W suivi de 9 chiffres'},
+{id:'eori',cat:'ident',label:'N° EORI (douane, FR)',tag:'EORI',src:S`\bFR\d{14}\b`,flags:'',val:'eori',def:0,hint:'FR + SIRET'},
+{id:'naf',cat:'ident',label:'Code NAF / APE',tag:'NAF',src:S`\b\d{2}\.?\d{2}[A-Z]\b`,flags:'',val:'',ctx:S`\b(?:NAF|APE)\b`,creq:1,def:0,hint:'Seulement si « NAF » ou « APE » figure juste avant'},
+{id:'imei',cat:'ident',label:'IMEI (téléphone)',tag:'IMEI',src:S`(?<!\d)\d{2}[ -]?\d{6}[ -]?\d{6}[ -]?\d(?!\d)`,flags:'',val:'imei',ctx:S`\bIMEI\b`,creq:1,def:1,hint:'15 chiffres, Luhn ; seulement si « IMEI » figure juste avant'},
+{id:'cb',cat:'ident',label:'Carte bancaire',tag:'CARTE',src:S`(?<!\d[ -]?)\d(?:[ -]?\d){12,18}(?![ -]?\d)`,flags:'',val:'cb',def:1,hint:'Luhn + préfixe émetteur connu (Visa, Mastercard, Amex…)'},
+{id:'bic',cat:'ident',label:'BIC / SWIFT',tag:'BIC',src:S`\b[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}(?:[A-Z0-9]{3})?\b`,flags:'',val:'bic',def:0,noisy:1,hint:'8 ou 11 caractères, code pays ISO contrôlé'},
+{id:'crypto',cat:'cyber',label:'Adresse de cryptomonnaie',tag:'CRYPTO',src:S`\b(?:bc1[ac-hj-np-z02-9]{11,71}|BC1[AC-HJ-NP-Z02-9]{11,71}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40})\b`,flags:'',val:'crypto',def:1,hint:'Bitcoin (somme bech32 vérifiée), Ethereum ; utile pour les notes de rançon'},
+{id:'email',cat:'contact',label:'Adresse e-mail',tag:'EMAIL',src:S`(?<![A-Za-z0-9._%+-])(?<!:\/\/[^\s\/@]*)[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}(?![A-Za-z0-9-])`,flags:'',val:'email',def:1,hint:'Forme courante, pas la grammaire complète de la RFC 5322'},
+{id:'url',cat:'contact',label:'URL',tag:'URL',src:S`\b(?:https?|ftp)://[^\s<>"'\x60{}|\\^]+`,flags:'i',val:'url',def:1,hint:'http, https, ftp ; ponctuation finale retirée'},
+{id:'telfr',cat:'contact',label:'Téléphone (France)',tag:'TEL',src:S`(?<![\w+])(?:(?:\+|00)33[ \u00a0.-]?(?:\(0\)[ \u00a0.-]?)?|0)[1-9](?:[ \u00a0.-]?\d{2}){4}(?!\d)`,flags:'',val:'telfr',def:1,hint:'06 12 34 56 78, +33 6…, 0033…'},
+{id:'telint',cat:'contact',label:'Téléphone (international)',tag:'TEL',src:S`(?<![\w+])\+(?!33)[1-9]\d{0,3}(?:[ .-]?\(?\d{1,4}\)?){2,6}(?![\d])`,flags:'',val:'telint',def:1,hint:'Indicatif + 8 à 15 chiffres (E.164)'},
+{id:'ipv6',cat:'reseau',label:'Adresse IPv6',tag:'IPV6',src:S`(?<![\w:.])(?:[0-9a-f]{0,4}:){2,7}(?:(?:\d{1,3}\.){3}\d{1,3}|[0-9a-f]{0,4})(?:%[\w.]+)?(?:\/\d{1,3})?(?![\w:])`,flags:'i',val:'ipv6',def:1,hint:'Formes complètes et compressées, CIDR, zone %eth0'},
+{id:'ipv4',cat:'reseau',label:'Adresse IPv4 / CIDR',tag:'IPV4',src:S`(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\/(?:3[0-2]|[12]?\d))?(?![\d.]*\d)`,flags:'',val:'ipv4',def:1,hint:'Classe : publique, privée (RFC 1918), boucle locale, CGNAT…'},
+{id:'hostport',cat:'reseau',label:'Hôte:port',tag:'HOTE_PORT',src:S`(?<![\w.:\/@-])(?:(?:\d{1,3}\.){3}\d{1,3}|\[[0-9a-f:.]+\]|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}|localhost):\d{1,5}(?![\d:.\w])`,flags:'i',val:'hostport',def:1,hint:'Service déduit du port : 22 SSH, 3389 RDP, 445 SMB, 8069 Odoo…'},
+{id:'mac',cat:'reseau',label:'Adresse MAC',tag:'MAC',src:S`(?<![0-9a-f:-])[0-9a-f]{2}([:-])(?:[0-9a-f]{2}\1){4}[0-9a-f]{2}(?![0-9a-f:-])|(?<![0-9a-f.])[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}(?![0-9a-f.])`,flags:'i',val:'',def:1,hint:'00:1A:2B…, 00-1A-2B…, 001a.2b3c.4d5e'},
+{id:'ua',cat:'sys',label:'User-Agent',tag:'USER_AGENT',src:S`Mozilla\/\d\.\d \([^)\n]{1,200}\)[^"\n]{0,300}|\b(?:curl|Wget|python-requests|Python-urllib|Go-http-client|okhttp|libwww-perl|Java|sqlmap|Nikto|Nmap|masscan|zgrab|Nuclei|WPScan|Hydra|gobuster|feroxbuster|DirBuster)\/[\w.-]+`,flags:'i',val:'ua',def:1,hint:'Navigateur et système ; signale les outils de scan (sqlmap, Nikto, Nmap…) et les clients scriptés'},
+{id:'pathwin',cat:'sys',label:'Chemin Windows / UNC',tag:'CHEMIN',src:S`"(?:[A-Za-z]:|\\\\[\w.$-]+)\\[^"\n]*"|(?<![\w\\\/])(?:[A-Za-z]:|\\\\[\w.$-]+)(?:\\[^\\\/:*?"<>|\s]+)+\\?`,flags:'',val:'pathwin',def:1,hint:'C:\\…, \\\\serveur\\partage ; espaces acceptés entre guillemets ; signale AppData, Temp, SAM, NTDS'},
+{id:'pathunix',cat:'sys',label:'Chemin Unix / macOS',tag:'CHEMIN',src:S`(?<![\w.~\/:%-])(?:\/(?:etc|var|usr|home|root|tmp|opt|srv|bin|sbin|lib|lib64|proc|dev|mnt|media|boot|run|sys|Users|Library|Applications|private)(?:\/[\w.@+%~-]+)*\/?|~\/[\w.@+\/-]+)`,flags:'',val:'pathunix',def:1,hint:'Racines système connues seulement (/etc, /var, /home…) ; signale passwd, shadow, .ssh, .env…'},
+{id:'sid',cat:'sys',label:'SID Windows',tag:'SID',src:S`\bS-1-\d{1,2}(?:-\d+){1,14}\b`,flags:'',val:'sid',def:1,hint:'Identifie les comptes à privilèges : -500 Administrateur, -512 Admins du domaine…'},
+{id:'regkey',cat:'sys',label:'Clé de registre Windows',tag:'REGISTRE',src:S`\b(?:HKLM|HKCU|HKCR|HKU|HKCC|HKEY_LOCAL_MACHINE|HKEY_CURRENT_USER|HKEY_CLASSES_ROOT|HKEY_USERS|HKEY_CURRENT_CONFIG)(?:\\(?:[^\\\s"'<>|;]+(?: [^\\\s"'<>|;]+)*(?=\\)|[^\\\s"'<>|;]+))+`,flags:'',val:'regkey',def:1,hint:'Signale les clés de démarrage automatique (Run, RunOnce, Winlogon, IFEO, Services)'},
+{id:'mitre',cat:'sys',label:'Identifiant MITRE ATT&CK',tag:'ATTACK',src:S`\b(?:T1\d{3}(?:\.\d{3})?|TA0\d{3})\b`,flags:'',val:'mitre',def:1,hint:'T1059.001, TA0001'},
+{id:'uuid',cat:'divers',label:'UUID / GUID',tag:'UUID',src:S`\b[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b`,flags:'i',val:'uuid',def:1},
+{id:'dateiso',cat:'temps',label:'Date ISO 8601',tag:'DATE',src:S`\b\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:[.,]\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?)?(?![\w:])`,flags:'',val:'dateiso',def:1,hint:'2026-12-11, 2026-12-11T09:30:00Z'},
+{id:'datefr',cat:'temps',label:'Date numérique (jj/mm/aaaa)',tag:'DATE',src:S`(?<![\d.\/-])(?:0?[1-9]|[12]\d|3[01])([\/.-])(?:0?[1-9]|1[0-2])\1(?:\d{4}|\d{2})(?![\d.\/-]*\d)`,flags:'',val:'datefr',def:1,hint:'11/12/2026, 11.12.26 ; dates inexistantes rejetées'},
+{id:'datetxt',cat:'temps',label:'Date en toutes lettres',tag:'DATE',src:S`(?<![\w])(?:1er|[12]\d|3[01]|0?[1-9])[ \u00a0]+(?:janv(?:ier|\.)?|f[ée]vr(?:ier|\.)?|mars|avr(?:il|\.)?|mai|juin|juil(?:let|\.)?|ao[ûu]t|sept(?:embre|\.)?|oct(?:obre|\.)?|nov(?:embre|\.)?|d[ée]c(?:embre|\.)?)[ \u00a0]+\d{4}(?!\d)`,flags:'i',val:'',def:1,hint:'1er janvier 2026, 3 mars 2025'},
+{id:'datelog',cat:'temps',label:'Horodatage de journal',tag:'DATE',src:S`\b\d{2}\/(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/\d{4}:\d{2}:\d{2}:\d{2}(?: [+-]\d{4})?|(?<!\w)(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [ \d]\d \d{2}:\d{2}:\d{2}\b`,flags:'',val:'',def:1,hint:'Apache/Nginx : 11/Dec/2026:10:02:13 +0100 ; syslog : Dec 11 10:02:13'},
+{id:'heure',cat:'temps',label:'Heure',tag:'HEURE',src:S`(?<![\d:.T])(?:[01]?\d|2[0-3])(?::[0-5]\d(?::[0-5]\d)?|h[0-5]\d|h(?![A-Za-z\u00c0-\u00ff\d]))(?![\d:])`,flags:'',val:'',def:1,hint:'14:30, 14:30:05, 14h30, 14h'},
+{id:'cvss',cat:'cyber',label:'Vecteur CVSS',tag:'CVSS',src:S`\bCVSS:(?:3\.[01]|4\.0)\/(?:[A-Za-z]{1,3}:[A-Za-z]{1,2}\/?){4,30}|(?<![\w\/])AV:[LAN]\/AC:[HML]\/Au:[MSN]\/C:[NPC]\/I:[NPC]\/A:[NPC]`,flags:'',val:'cvss',def:1,hint:'Calcule le score de base CVSS 3.0 / 3.1'},
+{id:'cve',cat:'cyber',label:'Identifiant CVE',tag:'CVE',src:S`\bCVE-\d{4}-\d{4,7}\b`,flags:'i',val:'cve',def:1},
+{id:'sha512',cat:'cyber',label:'Empreinte SHA-512',tag:'SHA512',src:S`(?<![0-9a-f])[0-9a-f]{128}(?![0-9a-f])`,flags:'i',val:'hex',def:1},
+{id:'sha384',cat:'cyber',label:'Empreinte SHA-384',tag:'SHA384',src:S`(?<![0-9a-f])[0-9a-f]{96}(?![0-9a-f])`,flags:'i',val:'hex',def:1},
+{id:'sha256',cat:'cyber',label:'Empreinte SHA-256',tag:'SHA256',src:S`(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])`,flags:'i',val:'hex',def:1},
+{id:'sha1',cat:'cyber',label:'Empreinte SHA-1',tag:'SHA1',src:S`(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])`,flags:'i',val:'hex',def:1},
+{id:'md5',cat:'cyber',label:'Empreinte MD5',tag:'MD5',src:S`(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])`,flags:'i',val:'hex',def:1,hint:'Toute suite de 32 hexadécimaux : peut aussi être un NTLM ou un identifiant'},
+{id:'immat',cat:'divers',label:'Plaque d\'immatriculation (SIV)',tag:'IMMAT',src:S`\b[A-HJ-NP-TV-Z]{2}[- ]?(?!000)\d{3}[- ]?[A-HJ-NP-TV-Z]{2}\b`,flags:'',val:'immat',def:1,hint:'AB-123-CD (format depuis 2009)'},
+{id:'immatfni',cat:'divers',label:'Ancienne plaque (FNI)',tag:'IMMAT',src:S`\b\d{1,4}[ -]?[A-Z]{1,3}[ -]?(?:0[1-9]|[1-8]\d|9[0-5]|2[AB]|97[1-6])\b`,flags:'',val:'',def:0,noisy:1,hint:'123 ABC 80 (format d’avant 2009)'},
+{id:'montant',cat:'ident',label:'Montant en euros',tag:'MONTANT',src:S`(?<![\d.,])(?:${AMT})[ \u00a0]?(?:€|EUR\b|euros?\b)|€[ \u00a0]?(?:${AMT})(?!\d)`,flags:'i',val:'',def:1,hint:'1 250,00 €, 99 EUR, € 12,50'},
+{id:'semver',cat:'sys',label:'Numéro de version',tag:'VERSION',src:S`(?<![\w.])v?(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[\dA-Za-z-]+(?:\.[\dA-Za-z-]+)*)?(?:\+[\dA-Za-z-]+(?:\.[\dA-Za-z-]+)*)?(?![\w.]*\d)`,flags:'',val:'',def:0,noisy:1,hint:'Forme SemVer x.y.z ; utile pour rapprocher un logiciel d\u2019une CVE'},
+{id:'cron',cat:'sys',label:'Expression cron',tag:'CRON',src:S`(?<=^[ \t]*)(?:@(?:yearly|annually|monthly|weekly|daily|hourly|reboot)\b|(?:(?:\*|\d{1,2}(?:-\d{1,2})?(?:,\d{1,2}(?:-\d{1,2})?)*)(?:\/\d{1,2})?[ \t]+){3}(?:(?:\*|[0-9A-Za-z]{1,3}(?:-[0-9A-Za-z]{1,3})?(?:,[0-9A-Za-z]{1,3}(?:-[0-9A-Za-z]{1,3})?)*)(?:\/\d{1,2})?[ \t]+)(?:\*|[0-9A-Za-z]{1,3}(?:-[0-9A-Za-z]{1,3})?(?:,[0-9A-Za-z]{1,3}(?:-[0-9A-Za-z]{1,3})?)*)(?:\/\d{1,2})?)(?=[ \t]+\S)`,flags:'m',val:'cron',def:0,hint:'Ligne de crontab en début de ligne ; plages des 5 champs contrôlées'},
+{id:'odoo',cat:'divers',label:'Référence Odoo',tag:'REF_ODOO',src:S`\b(?:(?:INV|RINV|BILL|RBILL|FAC|AVO|MISC|BNK\d?|CSH\d?|EXCH)\/\d{4}(?:\/\d{2})?\/\d{3,6}|[SP]\d{5,}|[A-Z0-9]{1,5}\/(?:IN|OUT|INT|PICK|PACK|RET|POS|MO)\/\d{4,6})\b`,flags:'',val:'odoo',def:0,hint:'Séquences par défaut : INV/2026/00012, S00042, WH/OUT/00007'},
+{id:'social',cat:'contact',label:'Hashtags et mentions',tag:'PSEUDO',src:S`(?<![\p{L}\p{N}_&#\/])#(?=[\p{L}\p{N}_]*\p{L})[\p{L}\p{N}_]{2,}|(?<![\w.@\/])@[A-Za-z0-9_](?:[A-Za-z0-9_.]{0,28}[A-Za-z0-9_])?(?![\w@])(?!\.[a-z]{2,}\b)`,flags:'u',val:'social',def:0,noisy:1,hint:'#cybersécurité, @captainsoluce'},
+{id:'couleur',cat:'divers',label:'Couleur CSS',tag:'COULEUR',src:S`(?<![&\w#])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|\b(?:rgba?|hsla?)\(\s*[\d.]+(?:deg|%)?(?:\s*[,\s]\s*[\d.]+%?){2}(?:\s*[,\/]\s*[\d.]+%?)?\s*\)`,flags:'i',val:'',def:0,noisy:1,hint:'#0b3d5c, rgb(11 61 92), hsla(…)'},
+{id:'domain',cat:'contact',label:'Nom de domaine',tag:'DOMAINE',src:S`(?<![\w.@\/-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})(?![\w@-]|\.[a-z0-9])`,flags:'i',val:'domain',def:0,noisy:1,hint:'Hors e-mails et URL ; les noms de fichiers courants (.html, .pdf…) sont écartés'},
+{id:'cp',cat:'divers',label:'Code postal (France)',tag:'CP',src:S`(?<![\w-])(?<!\d[ \u00a0])(?:0[1-9]|[1-8]\d|9[0-8])\d{3}(?![ \u00a0]?\d)(?![\w-])`,flags:'',val:'',def:0,noisy:1,hint:'Tout nombre de 5 chiffres plausible'},
+{id:'b64',cat:'cyber',label:'Bloc Base64 (≥ 40 car.)',tag:'B64',src:S`(?<![A-Za-z0-9+\/=])(?:[A-Za-z0-9+\/]{4}){10,}(?:[A-Za-z0-9+\/]{2}==|[A-Za-z0-9+\/]{3}=)?(?![A-Za-z0-9+\/=])`,flags:'',val:'b64',def:0,noisy:1,hint:'Charges encodées ; aperçu du texte décodé quand il est lisible'},
+{id:'weblog',cat:'sys',label:'Ligne de journal web (Apache / Nginx)',tag:'LIGNE_JOURNAL',src:S`^(?:\S+ )?\S+ \S+ \S+ \[[^\]\n]+\] "[^"\n]*" \d{3} (?:\d+|-).*$`,flags:'m',val:'weblog',def:1,hint:'Format Common / Combined ; résume méthode, chemin et code, signale les erreurs et charges suspectes. Priorité la plus basse : les IP et URL de la ligne restent surlignées.'}
+];
+
+/* ---------- Moteur : autonome, exécuté dans un Web Worker (repli : thread principal) ---------- */
+function engine(d){
+ var text=d.text,out=[];
+ var LEN={AD:24,AT:20,BE:16,BG:22,CH:21,CY:28,CZ:24,DE:22,DK:18,EE:20,ES:24,FI:18,FR:27,GB:22,GR:27,HR:21,HU:28,IE:22,IS:26,IT:27,LI:21,LT:20,LU:20,LV:21,MC:27,MT:31,NL:18,NO:15,PL:28,PT:25,RO:24,SE:24,SI:19,SK:24,SM:27};
+ var ISO=' AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW ';
+ var EXT=' html htm xhtml js mjs cjs css scss less json txt pdf png jpg jpeg gif svg webp ico bmp tif tiff xml csv tsv log md php py rb java cpp cs ts tsx jsx vue exe dll so ini cfg conf yml yaml toml bak tmp old doc docx xls xlsx xlsm ppt pptx odt ods odp rtf zip rar gz tgz tar 7z bz2 xz mp3 mp4 wav avi mkv mov webm sh bat cmd ps1 vbs msi iso img sql db sqlite lock env properties jar war apk eml msg ';
+ function dg(s){return s.replace(/\D/g,'')}
+ function nosp(s){return s.replace(/[\s\u00a0]/g,'')}
+ function luhn(n){var s=0,alt=false;for(var i=n.length-1;i>=0;i--){var x=n.charCodeAt(i)-48;if(alt){x*=2;if(x>9)x-=9}s+=x;alt=!alt}return s%10===0}
+ function mod97(n){var r=0;for(var i=0;i<n.length;i++)r=(r*10+(n.charCodeAt(i)-48))%97;return r}
+ function p2(n){return(n<10?'0':'')+n}
+ function okDate(y,m,j){var t=new Date(Date.UTC(y,m-1,j));return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===j}
+ function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return atob(s)}
+ var NS=null,AS=null;
+ function nk(w){return w.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+ function names(){if(!NS){NS=new Set(String(d.names||'').split('|'));AS=new Set(String(d.amb||'').split('|'))}}
+ var STOP=/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|august|september|october|november|december|street|road|avenue|lane|drive|inc|ltd|llc|plc|sas|sasu|sarl|eurl|sa|sci|corp|group|groupe|company|consulting|conseil|bank|banque|hospital|hopital|university|universite|college|lycee|school|ecole|airport|aeroport|station|gare|park|parc|hotel|center|centre|street|square|foundation|fondation|institute|institut|museum|musee|team|equipe|service|services|solutions|technologies|systems|france|europe|international)$/;
+ function cvss3(v){var m={},p=v.split('/');for(var i=1;i<p.length;i++){var kv=p[i].split(':');m[kv[0]]=kv[1]}
+  var W={AV:{N:.85,A:.62,L:.55,P:.2},AC:{L:.77,H:.44},UI:{N:.85,R:.62},CIA:{H:.56,L:.22,N:0}};
+  if(!W.AV[m.AV]||!W.AC[m.AC]||!W.UI[m.UI]||!m.PR||!m.S||W.CIA[m.C]==null||W.CIA[m.I]==null||W.CIA[m.A]==null)return null;
+  var sc=m.S==='C',pr={N:.85,L:sc?.68:.62,H:sc?.5:.27}[m.PR];if(pr==null)return null;
+  var iss=1-(1-W.CIA[m.C])*(1-W.CIA[m.I])*(1-W.CIA[m.A]),imp=sc?7.52*(iss-.029)-3.25*Math.pow(iss-.02,15):6.42*iss,ex=8.22*W.AV[m.AV]*W.AC[m.AC]*pr*W.UI[m.UI];
+  function ru(x){var n=Math.round(x*100000);return n%10000===0?n/100000:(Math.floor(n/10000)+1)/10}
+  return imp<=0?0:ru(Math.min((sc?1.08:1)*(imp+ex),10))}
+ function bech32(s){if(s!==s.toLowerCase()&&s!==s.toUpperCase())return 0;s=s.toLowerCase();var C='qpzry9x8gf2tvdw0s3jn54khce6mua7l',p=s.lastIndexOf('1'),h=s.slice(0,p),d=s.slice(p+1),v=[],i,c;
+  for(i=0;i<h.length;i++)v.push(h.charCodeAt(i)>>5);v.push(0);for(i=0;i<h.length;i++)v.push(h.charCodeAt(i)&31);
+  for(i=0;i<d.length;i++){c=C.indexOf(d[i]);if(c<0)return 0;v.push(c)}
+  var G=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3],k=1;for(i=0;i<v.length;i++){var b=k>>>25;k=((k&0x1ffffff)<<5)^v[i];for(var j=0;j<5;j++)if((b>>>j)&1)k^=G[j]}
+  return k===1?'bech32':k===0x2bc830a3?'bech32m':0}
+ function ip4ok(s){var a=s.split('.');return a.length===4&&a.every(function(x){return /^\d{1,3}$/.test(x)&&+x<=255&&String(+x)===x})}
+ var V={
+  pem:function(v){var m=v.match(/BEGIN ((?:[A-Z0-9]+ )*)PRIVATE/);return[true,'clé privée '+(m&&m[1]?m[1].trim():'PKCS#8')]},
+  api:function(v){var t=/^AKIA/.test(v)?'AWS, clé d\u2019accès':/^ASIA/.test(v)?'AWS, clé temporaire':/^A[BC][IC]A/.test(v)?'AWS':/^github_pat_/.test(v)?'GitHub (fine-grained)':/^gh/.test(v)?'GitHub':/^glpat-/.test(v)?'GitLab':/^xox/.test(v)?'Slack':/^[sr]k_live_/.test(v)?'Stripe PRODUCTION':/^[sr]k_test_/.test(v)?'Stripe test':/^AIza/.test(v)?'Google API':/^npm_/.test(v)?'npm':/^pypi-/.test(v)?'PyPI':/^hf_/.test(v)?'Hugging Face':/^SG\./.test(v)?'SendGrid':/^shp/.test(v)?'Shopify':/^key-/.test(v)?'Mailgun':/^dop_v1_/.test(v)?'DigitalOcean':/^hvs\./.test(v)?'HashiCorp Vault':/^\d+:AA/.test(v)?'bot Telegram':/^sk-ant-/.test(v)?'Anthropic':/^sk-proj-/.test(v)?'OpenAI':'OpenAI (probable)';return[true,t+' : à révoquer si exposé']},
+  jwt:function(v){try{var p=v.split('.'),h=JSON.parse(b64d(p[0])),n='alg '+h.alg;if(!h.alg)return[false,'en-tête sans alg'];if(String(h.alg).toLowerCase()==='none')n+=' : NON SIGNÉ';try{var c=JSON.parse(b64d(p[1]));if(c.exp)n+=', expire le '+new Date(c.exp*1000).toISOString().slice(0,10)}catch(e){}return[true,n]}catch(e){return[false,'en-tête illisible']}},
+  credurl:function(){return[true,'identifiant et mot de passe dans l\u2019URL']},
+  pwd:function(){return[true,'secret en clair probable']},
+  nir:function(v){var c=nosp(v).toUpperCase(),b=c.slice(0,13),k=+c.slice(13,15),dep=b.slice(5,7);if(dep==='2A')b=b.slice(0,5)+'19'+b.slice(7);else if(dep==='2B')b=b.slice(0,5)+'18'+b.slice(7);var e=97-mod97(b);return e===k?[true,'donnée sensible : usage encadré']:[false,'clé '+p2(e)+' attendue']},
+  iban:function(v){var c=nosp(v),cc=c.slice(0,2),L=LEN[cc];if(c.length<15||c.length>34||ISO.indexOf(' '+cc+' ')<0)return['x'];if(L&&c.length!==L)return[false,'longueur '+c.length+' au lieu de '+L+' pour '+cc];var n=(c.slice(4)+c.slice(0,4)).replace(/[A-Z]/g,function(x){return String(x.charCodeAt(0)-55)});return mod97(n)===1?[true,'pays '+cc]:[false,'clé IBAN fausse']},
+  siren:function(v){var n=dg(v);if(n==='356000000')return[true,'La Poste'];return luhn(n)?[true,'']:[false,'Luhn faux']},
+  siret:function(v){var n=dg(v);if(n.slice(0,9)==='356000000'){var s=0;for(var i=0;i<14;i++)s+=n.charCodeAt(i)-48;return s%5===0?[true,'La Poste']:[false,'contrôle La Poste faux']}return luhn(n)?[true,'']:[false,'Luhn faux']},
+  tva:function(v){var c=nosp(v),k=c.slice(2,4),s=c.slice(4);if(!/^\d\d$/.test(k))return[null,'clé alphanumérique : vérifier sur VIES'];var e=(12+3*(+s%97))%97;if(+k!==e)return[false,'clé '+p2(e)+' attendue'];return[true,luhn(s)?'SIREN '+s:'clé juste mais SIREN non Luhn']},
+  cb:function(v){var n=dg(v);if(n.length<13||n.length>19||!luhn(n))return['x'];var L=n.length,b=/^4/.test(n)&&/^(13|16|19)$/.test(L)?'Visa':/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(n)&&L===16?'Mastercard':/^3[47]/.test(n)&&L===15?'American Express':/^(6011|65|64[4-9])/.test(n)&&L>=16?'Discover':/^35(2[89]|[3-8]\d)/.test(n)&&L>=16?'JCB':/^62/.test(n)&&L>=16?'UnionPay':/^3(0[0-5]|[689])/.test(n)&&L>=14?'Diners':'';return b?[true,b+' : donnée PCI DSS']:['x']},
+  bic:function(v){return ISO.indexOf(' '+v.slice(4,6)+' ')<0?['x']:[true,'pays '+v.slice(4,6)]},
+  email:function(v){var l=v.split('@')[0];return/^\.|\.\.|\.$/.test(l)?['x']:[true,'']},
+  url:function(v){var o=v;while(/[.,;:!?'"\])}>*]$/.test(v)){var c=v.slice(-1);if(c===')'&&v.split('(').length>v.split(')').length-1)break;if(c===']'&&v.split('[').length>v.split(']').length-1)break;v=v.slice(0,-1)}return[true,'',v===o?null:v]},
+  telfr:function(v){var n=dg(v).replace(/^(0033|33)/,'0');return[true,/^0[67]/.test(n)?'mobile':/^08/.test(n)?'numéro spécial':/^09/.test(n)?'box / VoIP':'fixe']},
+  telint:function(v){var n=dg(v).length;return n<8||n>15?['x']:[true,'']},
+  ipv4:function(v){var a=v.split('/')[0].split('.').map(Number),n;
+   if(a[0]===10||a[0]===172&&a[1]>=16&&a[1]<=31||a[0]===192&&a[1]===168)n='privée (RFC 1918)';else if(a[0]===127)n='boucle locale';else if(a[0]===169&&a[1]===254)n='lien local';
+   else if(a[0]===100&&a[1]>=64&&a[1]<=127)n='CGNAT';else if(a[0]===0)n='réservée (0/8)';else if(a[0]>=224&&a[0]<=239)n='multicast';else if(a[0]>=240)n='réservée';
+   else if(a[0]===192&&a[1]===0&&a[2]===2||a[0]===198&&a[1]===51&&a[2]===100||a[0]===203&&a[1]===0&&a[2]===113)n='documentation';else n='publique';return[true,n]},
+  ipv6:function(v){var s=v,pre=-1;s=s.replace(/\/(\d{1,3})$/,function(_,p){pre=+p;return''});if(pre>128)return['x'];s=s.replace(/%[\w.]+$/,'');
+   var m=s.match(/(\d{1,3}(?:\.\d{1,3}){3})$/);if(m){if(!ip4ok(m[1]))return['x'];s=s.slice(0,-m[1].length)+'0:0'}
+   if(!/[0-9a-f]/i.test(s.replace(/:/g,''))||s==='::')return['x'];var d2=s.split('::');if(d2.length>2)return['x'];
+   function g(x){return x===''?[]:x.split(':')}function hx(a){return a.every(function(x){return/^[0-9a-f]{1,4}$/i.test(x)})}
+   if(d2.length===2){var a=g(d2[0]).concat(g(d2[1]));if(a.length>7||!hx(a))return['x']}else{var b=s.split(':');if(b.length!==8||!hx(b))return['x']}
+   var l=s.toLowerCase();return[true,l==='::1'?'boucle locale':/^fe[89ab]/.test(l)?'lien local':/^f[cd]/.test(l)?'privée (ULA)':/^2001:0?db8:/.test(l)?'documentation':/^::ffff:/.test(l)?'IPv4 mappée':/^ff/.test(l)?'multicast':'globale']},
+  attaque:function(v){var l=v.toLowerCase();return[true,/script|javascript|\bon\w+\s*=/.test(l)?'XSS':/union|select|sleep|benchmark|waitfor|information_schema|xp_cmdshell|['"]/.test(l)?'injection SQL':/\.\.|%2e|passwd|shadow/.test(l)?'traversée de répertoire / LFI':/\$\{|%24%7b|\$%7b|%24\{/.test(l)?'Log4Shell (CVE-2021-44228)':/\{\{/.test(l)?'injection de gabarit (SSTI)':/eval|assert|passthru|shell_exec|system\s*\(/.test(l)?'webshell PHP':'injection de commande']},
+  crypto:function(v){if(/^bc1/i.test(v)){var t=bech32(v);return t?[true,'Bitcoin ('+t+')']:[false,'somme bech32 fausse']}if(/^0x/.test(v))return[true,'Ethereum / EVM (casse EIP-55 non vérifiée)'];if(!/[A-Z]/.test(v)||!/[a-z]/.test(v)||!/\d/.test(v.slice(1)))return['x'];return[null,'Bitcoin hérité (somme Base58 non vérifiée)']},
+  hostport:function(v){var i=v.lastIndexOf(':'),h=v.slice(0,i),p=+v.slice(i+1);if(!p||p>65535)return['x'];if(/^\d+(\.\d+){3}$/.test(h)&&!ip4ok(h))return['x'];var P={21:'FTP',22:'SSH',23:'Telnet (en clair)',25:'SMTP',53:'DNS',80:'HTTP',110:'POP3',139:'NetBIOS',143:'IMAP',389:'LDAP',443:'HTTPS',445:'SMB',465:'SMTPS',587:'SMTP soumission',636:'LDAPS',993:'IMAPS',995:'POP3S',1433:'SQL Server',1521:'Oracle',2049:'NFS',3306:'MySQL',3389:'RDP',5432:'PostgreSQL',5900:'VNC',5985:'WinRM',6379:'Redis',8069:'Odoo',8080:'HTTP alternatif',8443:'HTTPS alternatif',9200:'Elasticsearch',27017:'MongoDB'};var n=P[p]||'port '+p;if(/^(23|139|445|3389|5900|5985|6379|9200|27017)$/.test(String(p)))n+=' : ne doit pas être exposé sur Internet';return[true,n]},
+  ua:function(v){v=v.replace(/\s+$/,'');var n;if(/sqlmap|nikto|nmap|masscan|zgrab|nuclei|wpscan|hydra|gobuster|feroxbuster|dirbuster|acunetix|nessus|openvas|burp/i.test(v))n='OUTIL DE SCAN / D\u2019ATTAQUE';else if(/^(curl|wget|python|go-http|okhttp|libwww|java)/i.test(v))n='client scripté';else if(/bot|crawler|spider|slurp/i.test(v))n='robot d\u2019indexation';else{var os=/Windows NT 10/.test(v)?'Windows 10/11':/Windows/.test(v)?'Windows (ancien)':/iPhone|iPad/.test(v)?'iOS':/Android/.test(v)?'Android':/Mac OS X/.test(v)?'macOS':/Linux/.test(v)?'Linux':'OS ?';var b=/Edg\//.test(v)?'Edge':/OPR\//.test(v)?'Opera':/Firefox\//.test(v)?'Firefox':/Chrome\//.test(v)?'Chrome':/Safari\//.test(v)?'Safari':/MSIE|Trident/.test(v)?'Internet Explorer (obsolète)':'navigateur ?';n=b+' / '+os}return[true,n,v]},
+  pathwin:function(v){var l=v.toLowerCase();return[true,/\\(?:sam|system|security)$|ntds\.dit|\\config\\(?:sam|system)/.test(l)?'base de comptes Windows':/\\(?:appdata|temp|tmp|downloads|téléchargements|public)\\.*\.(?:exe|dll|ps1|bat|cmd|vbs|js|hta|scr|lnk)"?$/.test(l)?'exécutable en zone utilisateur : à vérifier':/^"?\\\\/.test(v)?'partage réseau (UNC)':'']},
+  pathunix:function(v){return[true,/\/etc\/(?:passwd|shadow|sudoers|gshadow)\b|\/\.ssh\/|id_(?:rsa|ed25519|ecdsa)|\.bash_history|\/\.env$|\/proc\/self\/environ|\/\.aws\/credentials|\/\.git\/config/.test(v)?'fichier sensible':/^\/(?:tmp|dev\/shm)\//.test(v)?'répertoire temporaire':'']},
+  cron:function(v){if(v.charAt(0)==='@')return[true,v.slice(1)];var f=v.trim().split(/[ \t]+/),R=[[0,59],[0,23],[1,31],[1,12],[0,7]],N=[null,null,null,/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$/i,/^(sun|mon|tue|wed|thu|fri|sat)$/i];
+   for(var i=0;i<5;i++){var parts=f[i].replace(/\/\d+$/,'').split(/[,-]/);for(var j=0;j<parts.length;j++){var x=parts[j];if(x==='*'||x==='?')continue;if(/^\d+$/.test(x)){if(+x<R[i][0]||+x>R[i][1])return['x']}else if(!N[i]||!N[i].test(x))return['x']}}return[true,'']},
+  odoo:function(v){return[true,/^(INV|FAC)/.test(v)?'facture client':/^(RINV|AVO)/.test(v)?'avoir':/^R?BILL/.test(v)?'facture fournisseur':/^S\d/.test(v)?'commande client':/^P\d/.test(v)?'commande fournisseur':/\/(IN|OUT|INT|PICK|PACK|RET)\//.test(v)?'transfert de stock':'pièce comptable']},
+  social:function(v){return[true,v.charAt(0)==='#'?'hashtag':'mention']},
+  weblog:function(v){var m=v.match(/^(?:\S+ )?(\S+) \S+ \S+ \[[^\]]+\] "(\S+)(?: (\S+))?[^"]*" (\d{3})/);if(!m)return[null,''];var st=+m[4],n=m[1]+' : '+m[2]+' '+(m[3]||'')+' → '+st;if(st>=500)n+=' (erreur serveur)';else if(st===401||st===403)n+=' (accès refusé)';else if(st>=400)n+=' (erreur client)';if(/\.\.\/|%2e%2e|union.{0,9}select|<script|%3cscript|\$\{jndi|%24%7bjndi|\$%7bjndi|jndi:|\/etc\/passwd|wp-login|xmlrpc|\.env\b|\.git\//i.test(v))n+=' ⚠ charge suspecte';return[true,n]},
+  prenom:function(v){names();var t=v.trim().split(/[  ]+/),caps=function(w){return w.length>1&&w===w.toUpperCase()&&w!==w.toLowerCase()};
+   var first=(t.length>1&&caps(t[0])&&!caps(t[t.length-1]))?t[t.length-1]:t[0],k=nk(first);
+   if(!NS.has(k)){k=k.split('-')[0];if(!NS.has(k))return['x']}
+   for(var i=0;i<t.length;i++){var w=nk(t[i]).replace(/['’]/g,'');if(t[i]!==first&&STOP.test(w))return['x']}
+   if(t.length===1)return[AS.has(k)?null:true,'prénom seul (formule d’appel)'];
+   return AS.has(k)?[null,'prénom ambigu (aussi nom commun ou lieu)']:[true,'prénom reconnu']},
+  mrz:function(v){if(v.indexOf('<<')<0||(v.match(/</g)||[]).length<3)return['x'];return[true,/^P/.test(v)?'passeport':/^(I|ID|C)/.test(v)?'carte d’identité':'document d’identité']},
+  rib:function(v){var c=nosp(v).toUpperCase(),b=c.slice(0,5),g=c.slice(5,10),a=c.slice(10,21),k=+c.slice(21,23),T='12345678912345678923456789';
+   a=a.replace(/[A-Z]/g,function(x){return T.charAt(x.charCodeAt(0)-65)});var e=97-((+b*89+ +g*15+ +a*3)%97);
+   return e===k?[true,'banque '+b+', guichet '+g]:['x']},
+  spi:function(v){var n=dg(v);return +n.slice(0,10)%511===+n.slice(10)?[true,'donnée fiscale']:['x']},
+  cni:function(v){if(v.length===12){var mo=+v.slice(2,4);return mo>=1&&mo<=12?[true,'ancien format']:['x']}return[true,'nouveau format (2021)']},
+  eori:function(v){return luhn(v.slice(2))?[true,'SIRET '+v.slice(2)]:[false,'SIRET non conforme Luhn']},
+  imei:function(v){var n=dg(v);return luhn(n)?[true,'TAC (modèle) '+n.slice(0,8)]:['x']},
+  sid:function(v){var W={'S-1-1-0':'Tout le monde','S-1-5-18':'SYSTEM','S-1-5-19':'SERVICE LOCAL','S-1-5-20':'SERVICE RÉSEAU','S-1-5-32-544':'Administrateurs (local)','S-1-5-32-545':'Utilisateurs','S-1-5-32-555':'Utilisateurs du Bureau à distance','S-1-5-7':'Anonyme','S-1-5-11':'Utilisateurs authentifiés'};
+   if(W[v])return[true,W[v]];var r=v.split('-').pop(),R={'500':'compte Administrateur intégré','501':'compte Invité','502':'krbtgt (Kerberos)','512':'Admins du domaine','513':'Utilisateurs du domaine','516':'Contrôleurs de domaine','518':'Admins du schéma','519':'Admins de l’entreprise'};
+   return[true,/^S-1-5-21-/.test(v)?(R[r]||'compte ou groupe (RID '+r+')'):'']},
+  regkey:function(v){return[true,/\\(?:Run|RunOnce|RunOnceEx|RunServices|RunServicesOnce)$/i.test(v)||/\\CurrentVersion\\(?:Run|RunOnce)\\/i.test(v)?'démarrage automatique (ATT&CK T1547.001)':/Winlogon|Image File Execution Options|AppInit_DLLs|Active Setup|\\Lsa\b|Shell Folders/i.test(v)?'mécanisme de persistance connu':/\\Services\\/i.test(v)?'service Windows':'']},
+  mitre:function(v){return[true,/^TA/.test(v)?'tactique':v.indexOf('.')>0?'sous-technique':'technique']},
+  cvss:function(v){if(/^AV:/.test(v))return[true,'CVSS v2 (score non calculé)'];if(/^CVSS:4/.test(v))return[null,'CVSS 4.0 : score non calculé ici'];var s=cvss3(v);if(s==null)return[false,'vecteur incomplet'];
+   return[true,'score de base '+s.toFixed(1)+' ('+(s===0?'aucune':s<4?'faible':s<7?'moyenne':s<9?'élevée':'critique')+')']},
+  basic:function(v){if(/Bearer/i.test(v))return[true,'jeton Bearer : à révoquer si exposé'];var b=v.replace(/^.*Basic\s+/i,'');try{var t=atob(b),i=t.indexOf(':');if(i>0&&/^[\x20-\x7e]+$/.test(t))return[true,'identifiant « '+t.slice(0,i)+' » + mot de passe en clair'];return[null,'Base64 sans identifiant:mot de passe']}catch(e){return['x']}},
+  connstr:function(v){return[true,/AccountKey/i.test(v)?'Azure Storage : clé de compte':/sig=/i.test(v)?'jeton SAS Azure':/^jdbc/i.test(v)?'JDBC avec mot de passe':/service_account/i.test(v)?'fichier de compte de service Google Cloud':'mot de passe dans la chaîne']},
+  webhook:function(v){return[true,/slack/.test(v)?'Slack':/discord/.test(v)?'Discord':/logic\.azure/.test(v)?'Azure Logic Apps':'Microsoft Teams']},
+  uuid:function(v){return[true,'version '+v.charAt(14)]},
+  dateiso:function(v){var m=v.match(/^(\d{4})-(\d\d)-(\d\d)/);return okDate(+m[1],+m[2],+m[3])?[true,'']:[false,'date inexistante']},
+  datefr:function(v){var p=v.split(/[\/.-]/),y=+p[2],n='';if(p[2].length===2){y+=y>69?1900:2000;n='année sur 2 chiffres'}return okDate(y,+p[1],+p[0])?[true,n]:['x']},
+  cve:function(v){var y=+v.slice(4,8);return y>=1999&&y<=new Date().getFullYear()+1?[true,'']:[false,'année improbable']},
+  hex:function(v){return/[a-f]/i.test(v)&&/\d/.test(v)?[true,'']:['x']},
+  immat:function(v){var c=v.replace(/[- ]/g,'').toUpperCase();return/^SS|SS$/.test(c)?['x']:[true,'']},
+  domain:function(v){var t=v.split('.').pop().toLowerCase();return EXT.indexOf(' '+t+' ')>=0?['x']:[true,'']},
+  b64:function(v){if(!/[A-Z]/.test(v)||!/[a-z]/.test(v)||!/\d/.test(v))return['x'];try{var t=atob(v),ok=0;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);if(c===9||c===10||c===13||c>=32&&c<127)ok++}return[true,ok/t.length>0.9?'décodé : '+t.slice(0,60).replace(/\s+/g,' '):'binaire ('+t.length+' octets)']}catch(e){return['x']}}
+ };
+ d.pats.forEach(function(p){
+  var re,list=[],trunc=false;
+  try{re=new RegExp(p.src,(p.flags||'').replace(/[gy]/g,'')+'g')}catch(e){out.push({id:p.id,err:String(e.message||e),m:[]});return}
+  var fn=p.val?V[p.val]:null,m,cre=null;
+  if(p.ctx){try{cre=new RegExp(p.ctx,'i')}catch(e){}}
+  while((m=re.exec(text))!==null){
+   var v=m[0];if(!v){re.lastIndex++;continue}
+   var r;try{r=fn?fn(v):[true,'']}catch(e){r=[null,'contrôle impossible']}
+   if(r[0]==='x'){if(p.retry)re.lastIndex=m.index+1;continue}
+   if(cre){var hit=cre.test(text.slice(Math.max(0,m.index-50),m.index));if(!hit&&p.creq)continue;if(hit)r=[r[0],(r[1]?r[1]+' · ':'')+'mot-clé proche',r[2]]}
+   if(r[2]!=null)v=r[2];
+   list.push([m.index,m.index+v.length,v,r[0],r[1]||'']);
+   if(list.length>=d.max){trunc=true;break}
+  }
+  out.push({id:p.id,m:list,trunc:trunc});
+ });
+ return out;
+}
+
+var workerOK=typeof Worker!=='undefined'&&typeof Blob!=='undefined';
+function runEngine(payload,ms){
+ return new Promise(function(res){
+  if(!workerOK){res({r:engine(payload),mode:'main'});return}
+  var url,w,t;
+  function done(){clearTimeout(t);try{w.terminate()}catch(e){}try{URL.revokeObjectURL(url)}catch(e){}}
+  try{
+   url=URL.createObjectURL(new Blob(['onmessage=function(e){postMessage(('+engine.toString()+')(e.data))}'],{type:'text/javascript'}));
+   w=new Worker(url);
+   t=setTimeout(function(){done();res({timeout:true})},ms);
+   w.onmessage=function(e){done();res({r:e.data,mode:'worker'})};
+   w.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();done();workerOK=false;res({r:engine(payload),mode:'main'})};
+   w.postMessage(payload);
+  }catch(e){done();workerOK=false;res({r:engine(payload),mode:'main'})}
+ });
+}
+
+/* ---------- État, persistance ---------- */
+var KEY='crx-v1',custom=[],sel={},last=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({custom:custom,sel:Object.keys(sel).filter(function(k){return sel[k]}),known:LIB.map(function(p){return p.id})}))}catch(e){}}
+(function load(){var st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(st&&Array.isArray(st.custom))custom=st.custom.filter(function(c){return c&&c.id&&typeof c.src==='string'});
+ if(st&&Array.isArray(st.sel)){st.sel.forEach(function(k){sel[k]=true});/* motifs ajoutés depuis la dernière visite : état par défaut */var kn=Array.isArray(st.known)?st.known:[];LIB.forEach(function(p){if(p.def&&kn.indexOf(p.id)<0&&(kn.length||['attaque','civ','adresse','crypto','hostport','ua','pathwin','pathunix','datelog','weblog'].indexOf(p.id)>=0))sel[p.id]=true})}else{LIB.forEach(function(p){if(p.def)sel[p.id]=true});custom.forEach(function(c){sel[c.id]=true})}
+})();
+function allPats(){return custom.map(function(c){return{id:c.id,cat:'perso',label:c.name,tag:c.tag,src:c.src,flags:c.flags,val:'',custom:1}}).concat(LIB)}
+function byId(id){var a=allPats();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- Bibliothèque ---------- */
+function renderLib(){
+ var pats=allPats(),h='';
+ CATS.forEach(function(c){
+  var list=pats.filter(function(p){return p.cat===c[0]});
+  if(!list.length&&c[0]!=='perso')return;
+  h+='<fieldset class="crx-cat k-'+c[0]+'"><div class="crx-cat-h"><h4>'+esc(c[1])+'</h4>';
+  if(list.length)h+='<button type="button" class="crx-mini" data-all="'+c[0]+'">tout</button><button type="button" class="crx-mini" data-none="'+c[0]+'">aucun</button>';
+  h+='</div>';
+  if(!list.length)h+='<div class="crx-note" style="margin:0">Aucune pour l\u2019instant : voir « Ajouter ma propre regex ».</div>';
+  list.forEach(function(p){
+   var tip=(p.hint?p.hint+'\n':'')+'/'+p.src+'/'+(p.flags||'');
+   h+='<div class="crx-row"><label title="'+esc(tip)+'"><input type="checkbox" data-id="'+esc(p.id)+'"'+(sel[p.id]?' checked':'')+'> <span>'+esc(p.label)+(p.noisy?'<span class="crx-tag">bruyant</span>':'')+'</span></label>'+
+      '<span class="crx-n" data-n="'+esc(p.id)+'"></span>'+
+      (p.custom?'<button type="button" class="crx-mini" data-del="'+esc(p.id)+'" title="Supprimer">×</button>':'<button type="button" class="crx-mini" data-copy="'+esc(p.id)+'" title="Copier la regex dans l\u2019éditeur">⧉</button>')+'</div>';
+  });
+  h+='</fieldset>';
+ });
+ $('lib').innerHTML=h;
+ if(last)paintCounts();
+}
+$('lib').addEventListener('change',function(e){var id=e.target.getAttribute('data-id');if(!id)return;sel[id]=e.target.checked;save();schedule(0)});
+$('lib').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;var k;
+ if((k=b.getAttribute('data-all'))||(k=b.getAttribute('data-none'))){var on=b.hasAttribute('data-all');allPats().forEach(function(p){if(p.cat===k)sel[p.id]=on});save();renderLib();schedule(0)}
+ else if(k=b.getAttribute('data-del')){custom=custom.filter(function(c){return c.id!==k});delete sel[k];save();renderLib();schedule(0)}
+ else if(k=b.getAttribute('data-copy')){var p=byId(k);$('det').open=true;$('cname').value='Copie de '+p.label;$('csrc').value=p.src;$('cflags').value=p.flags||'';$('csrc').focus()}
+});
+var PRE={rgpd:['email','telfr','telint','nir','iban','cb','immat','ipv4','ipv6','datefr','datetxt','credurl','pwd','civ','adresse','social','nom','mrz','rib','spi','passeport','cni','rpps','adeli','imei'],
+ cyber:['pem','api','jwt','credurl','pwd','attaque','crypto','url','domain','ipv4','ipv6','hostport','mac','md5','sha1','sha256','sha512','cve','email','b64','ua','pathwin','pathunix','weblog','semver','webhook','connstr','basic','sid','regkey','mitre','cvss','sha384'],
+ ent:['siren','siret','tva','iban','bic','montant','email','telfr','telint','url','adresse','civ','odoo','nom','rib','rna','eori','naf','finess']};
+R.querySelector('.crx-pre').addEventListener('click',function(e){var b=e.target.closest('button[data-pre]');if(!b)return;var k=b.getAttribute('data-pre');
+ LIB.forEach(function(p){sel[p.id]=k==='tout'?true:k==='aucun'?false:PRE[k].indexOf(p.id)>=0});
+ custom.forEach(function(c){if(k==='tout'||k==='aucun')sel[c.id]=k==='tout'});save();renderLib();schedule(0)});
+
+/* ---------- Regex perso ---------- */
+$('cadd').addEventListener('click',function(){
+ var name=$('cname').value.trim()||'Regex perso '+(custom.length+1),src=$('csrc').value,fl=$('cflags').value.replace(/\s/g,''),m=$('cmsg');
+ m.className='crx-msg ko';
+ if(!src){m.textContent='Saisissez un motif.';return}
+ if(!/^[imsud]*$/.test(fl)){m.textContent='Options autorisées : i, m, s, u, d (g est ajouté automatiquement).';return}
+ try{var re=new RegExp(src,fl+'g');if(re.test('')){m.textContent='Ce motif accepte une chaîne vide : il trouverait des correspondances partout. Ajoutez un quantificateur + au lieu de *.';return}}catch(e){m.textContent='Regex invalide : '+e.message;return}
+ var tag=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,20)||'PERSO';
+ var id='u'+Date.now().toString(36);custom.push({id:id,name:name,src:src,flags:fl,tag:tag});sel[id]=true;save();renderLib();
+ m.className='crx-msg ok';m.textContent='« '+name+' » ajoutée.';$('cname').value='';$('csrc').value='';schedule(0);
+});
+
+/* ---------- Saisie ---------- */
+var tmr=null,busy=false,again=false;
+function stat(){var t=$('txt').value;$('stat').textContent=t?t.length.toLocaleString('fr-FR')+' caractères · '+(t.split('\n').length).toLocaleString('fr-FR')+' lignes':''}
+function schedule(ms){stat();clearTimeout(tmr);if(!$('auto').checked&&ms!==-1)return;if($('txt').value.length>800000&&ms!==-1){msg('Texte volumineux : cliquez sur « Analyser ».','');return}tmr=setTimeout(analyze,ms<0?0:ms)}
+$('txt').addEventListener('input',function(){schedule(350)});
+['hide','refang'].forEach(function(k){$(k).addEventListener('change',function(){schedule(0)})});
+$('auto').addEventListener('change',function(){if(this.checked)schedule(0)});
+$('run').addEventListener('click',function(){schedule(-1)});
+$('clear').addEventListener('click',function(){$('txt').value='';schedule(-1);$('txt').focus()});
+function readFile(f){
+ if(!f)return;if(f.size>5e6){msg('Fichier trop lourd (5 Mo maximum).','ko');return}
+ var fr=new FileReader();fr.onload=function(){var t=String(fr.result);
+  if((t.match(/\uFFFD/g)||[]).length>2){var f2=new FileReader();f2.onload=function(){$('txt').value=String(f2.result);schedule(-1);msg('« '+f.name+' » lu en Windows-1252 (accents non UTF-8).','')};f2.readAsText(f,'windows-1252');return}
+  $('txt').value=t;schedule(-1)};
+ fr.readAsText(f,'utf-8');
+}
+$('file').addEventListener('change',function(){readFile(this.files[0]);this.value=''});
+$('txt').addEventListener('dragover',function(e){if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types,'Files')>=0){e.preventDefault();this.classList.add('crx-over')}});
+$('txt').addEventListener('dragleave',function(){this.classList.remove('crx-over')});
+$('txt').addEventListener('drop',function(e){this.classList.remove('crx-over');if(e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();readFile(e.dataTransfer.files[0])}});
+$('demo').addEventListener('click',function(){$('txt').value=[
+'Objet : relance facture F-2026-118 — Société Exemple SAS',
+'De : Jean Dupont <jean.dupont@example.fr>, tél. 06 12 34 56 78 / +33 (0)3 22 00 00 00',
+'SIREN 732 829 320, SIRET 732 829 320 00074, TVA FR44 732829320, faux SIREN 123 456 788.',
+'Virement de 1 250,00 € sur l\u2019IBAN FR76 3000 6000 0112 3456 7890 189 (BIC BNPAFRPPXXX) avant le 31/12/2026.',
+'Carte de test : 4111 1111 1111 1111. NIR fictif : 2 69 05 49 588 157 80. Véhicule AB-123-CD.',
+'',
+'--- Journal du pare-feu, 2026-12-11T09:30:00Z ---',
+'14h32 connexion refusée de 203.0.113.45 vers 192.168.1.10:443, IPv6 2001:db8::1, MAC 00:1A:2B:3C:4D:5E',
+'IOC désarmé : hxxps://malveillant[.]example/charge.php — exploitation de CVE-2024-3094',
+'md5 d41d8cd98f00b204e9800998ecf8427e  sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+'config : password=Sup3rS3cret! ; aws_key AKIAIOSFODNN7EXAMPLE ; ftp://admin:hunter2@ftp.example.org/sauvegardes',
+'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwiZXhwIjoxOTAwMDAwMDAwfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
+'Voir https://www.cert.ssi.gouv.fr/avis/ (consulté le 3 mars 2025). Ticket 3f2b8c1e-9a4d-4c7b-8e21-0d5f6a7b8c9d.',
+'',
+'Rendez-vous avec Mme Jeanne Martin au 12 bis rue de la Paix, 80000 Amiens. Commande S00042, facture INV/2026/00118.',
+'Rançon exigée sur bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4. Serveurs exposés : srv-odoo.example.fr:8069, 198.51.100.7:3389.',
+'198.51.100.23 - - [11/Dec/2026:10:02:13 +0100] "GET /index.php?page=../../../../etc/passwd HTTP/1.1" 403 512 "-" "sqlmap/1.8.2#stable (https://sqlmap.org)"',
+'203.0.113.9 - - [11/Dec/2026:10:05:40 +0100] "GET /?q=%24%7Bjndi:ldap://x%7D HTTP/1.1" 200 1043 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"',
+'Fichier lancé : C:\\Users\\jdupont\\AppData\\Local\\Temp\\facture.exe ; clé copiée depuis /home/admin/.ssh/id_rsa',
+'Paramètre ?nom=<script>alert(1)<\/script> et ' + "id=1' OR '1'='1" + ' ; nginx 1.24.0 vulnérable.',
+'*/15 2 * * MON-FRI /usr/local/bin/sauvegarde.sh',
+'',
+'Bonjour Marie, voici le dossier de DUPONT Jean et de Kevin O’Brien (RIB 30006 00001 12345678901 89, n° fiscal 01 23 456 789 211).',
+'Passeport n° 18AB12345, carte d’identité X4RTBPFW4, IMEI 490154203237518, association W802001234.',
+'P<FRAMARTIN<<JEANNE<<<<<<<<<<<<<<<<<<<<<<<<<',
+'odoo.conf : admin_passwd = Odoo2026!   |   Server=sql01;Database=compta;User Id=sa;Password=Azerty123;',
+'Authorization: Basic YWRtaW46UzNjcjN0 ; webhook https://hooks.slack.com/serv'+'ices/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX',
+'Persistance : HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\updater par S-1-5-21-3623811015-3361044348-30300820-500 (T1547.001), CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H'
+].join('\n');schedule(-1)});
+
+/* ---------- Analyse ---------- */
+function msg(t,c){var m=$('msg');m.className='crx-msg'+(c?' '+c:'');m.textContent=t}
+function refang(t){return t.replace(/\bh[xX]{2}p(s?)(?=:\/\/|\[:\]\/\/)/gi,'http$1').replace(/\[:\]\/\//g,'://').replace(/\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)/gi,'.').replace(/\[@\]|\(@\)|\[at\]|\(at\)/gi,'@')}
+function analyze(){
+ if(busy){again=true;return}
+ var raw=$('txt').value,text=$('refang').checked?refang(raw):raw;
+ var pats=allPats().filter(function(p){return sel[p.id]});
+ if(!text||!pats.length){last=null;render();msg(!text?'':'Aucun motif sélectionné.','');return}
+ busy=true;var t0=performance.now();
+ var payload={text:text,max:20000,names:NAMES,amb:AMB,pats:pats.map(function(p){return{id:p.id,src:p.src,flags:p.flags,val:p.val,ctx:p.ctx||'',creq:p.creq?1:0,retry:p.retry?1:0}})};
+ runEngine(payload,4000).then(function(o){
+  if(o.timeout&&pats.some(function(p){return p.custom})){
+   var p2=payload.pats.filter(function(p){return!byId(p.id).custom});
+   return runEngine({text:text,max:payload.max,names:NAMES,amb:AMB,pats:p2},4000).then(function(o2){o2.warn='Une regex perso a dépassé 4 s (retour arrière catastrophique probable, ReDoS) : elle a été ignorée.';return o2});
+  }
+  return o;
+ }).then(function(o){
+  busy=false;
+  if(o.timeout){last=null;render();msg('Analyse interrompue après 4 s : réduisez le texte ou désactivez les motifs bruyants.','ko');}
+  else{
+   last={text:text,res:o.r,ms:Math.round(performance.now()-t0),mode:o.mode,refanged:text!==raw};
+   render();
+   var tot=0,np=0,err=[],tr=[];last.groups.forEach(function(g){tot+=g.total;np++;if(g.trunc)tr.push(g.p.label)});
+   o.r.forEach(function(r){if(r.err)err.push((byId(r.id)||{}).label+' : '+r.err)});
+   var s=tot.toLocaleString('fr-FR')+' correspondance'+(tot>1?'s':'')+' pour '+np+' motif'+(np>1?'s':'')+' en '+last.ms+' ms'+(o.mode==='main'?' (Web Worker bloqué par le site : calcul dans la page)':'')+(last.refanged?' · IOC réarmés avant analyse':'')+'.';
+   if(tr.length)s+=' Plafond de 20 000 atteint pour : '+tr.join(', ')+'.';
+   if(err.length)s+=' Erreur : '+err.join(' ; ');
+   if(o.warn)s=o.warn+' '+s;
+   msg(s,err.length||o.warn?'ko':'');
+  }
+  if(again){again=false;analyze()}
+ });
+}
+
+/* ---------- Rendu ---------- */
+function filt(m){return !($('hide').checked&&m[3]===false)}
+function resolve(){
+ /* Chevauchements : priorité à l'ordre de la bibliothèque (regex perso d'abord), puis au plus long. */
+ var order={},all=[];allPats().forEach(function(p,i){order[p.id]=i});
+ last.groups.forEach(function(g){g.ms.forEach(function(m){all.push({s:m[0],e:m[1],v:m[2],p:g.p,o:order[g.p.id],note:m[4]})})});
+ all.sort(function(a,b){return a.o-b.o||(b.e-b.s)-(a.e-a.s)||a.s-b.s});
+ var occ=new Uint8Array(last.text.length+1),acc=[];
+ all.forEach(function(x){for(var i=x.s;i<x.e;i++)if(occ[i])return;for(var j=x.s;j<x.e;j++)occ[j]=1;acc.push(x)});
+ return acc.sort(function(a,b){return a.s-b.s});
+}
+function paintCounts(){
+ R.querySelectorAll('[data-n]').forEach(function(el){el.textContent=''});
+ if(!last)return;last.groups.forEach(function(g){var el=R.querySelector('[data-n="'+g.p.id+'"]');if(el)el.textContent=g.total})
+}
+function render(){
+ var dis=!last;['csv','json','copy','anotxt','map','misp'].forEach(function(k){$(k).disabled=dis});
+ if(!last){$('sum').innerHTML='';$('hl').innerHTML='<div class="crx-empty">Les correspondances apparaîtront ici.</div>';$('val').innerHTML='';$('ano').value='';paintCounts();return}
+ var res={};last.res.forEach(function(r){res[r.id]=r});
+ last.groups=[];
+ allPats().forEach(function(p){var r=res[p.id];if(!r||!r.m)return;var ms=r.m.filter(filt);if(!ms.length)return;
+  var u={},uniq=[];ms.forEach(function(m){var k=m[2];if(!u[k]){u[k]={v:k,n:0,ok:m[3],note:m[4],pos:[]};uniq.push(u[k])}u[k].n++;if(u[k].pos.length<50)u[k].pos.push(m[0])});
+  last.groups.push({p:p,ms:ms,uniq:uniq,total:ms.length,trunc:r.trunc})});
+ paintCounts();
+ var sh='';CATS.forEach(function(c){last.groups.forEach(function(g){if(g.p.cat===c[0])sh+='<span class="crx-chip k-'+c[0]+'">'+esc(g.p.label)+' : <b>'+g.total+'</b>'+(g.uniq.length!==g.total?' ('+g.uniq.length+' unique'+(g.uniq.length>1?'s':'')+')':'')+'</span>'})});
+ $('sum').innerHTML=sh||'<span class="crx-note">Aucune correspondance.</span>';
+ var acc=resolve(),t=last.text,CAP=400000,h='',pos=0;
+ last.acc=acc;
+ for(var i=0;i<acc.length&&acc[i].s<CAP;i++){var x=acc[i];h+=esc(t.slice(pos,x.s))+'<mark class="k-'+x.p.cat+'" title="'+esc(x.p.label+(x.note?' — '+x.note:''))+'">'+esc(t.slice(x.s,x.e))+'</mark>';pos=x.e}
+ h+=esc(t.slice(pos,CAP));if(t.length>CAP)h+='\n\n<span class="crx-note">[… affichage limité aux '+CAP.toLocaleString('fr-FR')+' premiers caractères ; les exports portent sur tout le texte]</span>';
+ $('hl').innerHTML=h;
+ var vh='';CATS.forEach(function(c){last.groups.forEach(function(g){if(g.p.cat!==c[0])return;
+  vh+='<div class="crx-gh k-'+c[0]+'"><span class="crx-dot"></span><h4>'+esc(g.p.label)+'</h4><span class="crx-note" style="margin:0">'+g.total+' occurrence'+(g.total>1?'s':'')+'</span></div>';
+  vh+='<table><thead><tr><th>Valeur</th><th class="crx-c">Nb</th><th class="crx-c">Contrôle</th><th>Note</th></tr></thead><tbody>';
+  g.uniq.slice(0,500).forEach(function(u){var st=u.ok===true?'<span class="crx-s1" title="Clé ou format cohérent">✓</span>':u.ok===false?'<span class="crx-s0" title="Clé de contrôle fausse">✗</span>':'<span class="crx-s2" title="Non vérifiable">?</span>';
+   vh+='<tr><td class="crx-v">'+esc(u.v.length>300?u.v.slice(0,300)+'…':u.v)+'</td><td class="crx-c">'+u.n+'</td><td class="crx-c">'+st+'</td><td>'+esc(u.note)+'</td></tr>'});
+  if(g.uniq.length>500)vh+='<tr><td colspan="4" class="crx-note">… '+(g.uniq.length-500)+' autres valeurs dans les exports.</td></tr>';
+  vh+='</tbody></table>'})});
+ $('val').innerHTML=vh||'<div class="crx-empty">Aucune correspondance.</div>';
+ var cnt={},map={},rows=[],a='';pos=0;
+ acc.forEach(function(x){var k=x.p.tag+'\u0000'+x.v;if(!map[k]){cnt[x.p.tag]=(cnt[x.p.tag]||0)+1;map[k]='['+x.p.tag+'_'+cnt[x.p.tag]+']';rows.push([map[k],x.v,x.p.label])}a+=t.slice(pos,x.s)+map[k];pos=x.e});
+ a+=t.slice(pos);$('ano').value=a;last.ano=a;last.map=rows;
+}
+
+/* ---------- Onglets ---------- */
+R.querySelector('.crx-tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(!b)return;
+ R.querySelectorAll('.crx-tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+ ['hl','val','ano'].forEach(function(k){$('p-'+k).hidden=k!==b.getAttribute('data-tab')})});
+
+/* ---------- Exports ---------- */
+function defang(v,id){
+ if(!$('defang').checked)return v;
+ if(id==='url'||id==='credurl')return v.replace(/^http/i,'hxxp').replace(/^(\w+:\/\/)([^\/?#]+)/,function(_,s,h){return s+h.replace(/\./g,'[.]')});
+ if(id==='domain'||id==='ipv4')return v.replace(/\./g,'[.]');
+ if(id==='email')return v.replace(/@(.*)$/,function(_,d){return'[@]'+d.replace(/\./g,'[.]')});
+ if(id==='ipv6')return v.replace(/:/g,'[:]');
+ return v;
+}
+function cell(v){v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+function csv(rows){return'\ufeff'+rows.map(function(r){return r.map(cell).join(';')}).join('\r\n')}
+function dl(name,content,type){var b=new Blob([content],{type:type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.style.display='none';R.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
+function stamp(){var d=new Date();return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())}
+function p2(n){return(n<10?'0':'')+n}
+function st(ok){return ok===true?'valide':ok===false?'cle_fausse':'non_verifiable'}
+$('csv').addEventListener('click',function(){var rows=[['Motif','Valeur','Occurrences','Contrôle','Note','Positions (caractère)']];
+ last.groups.forEach(function(g){g.uniq.forEach(function(u){rows.push([g.p.label,defang(u.v,g.p.id),u.n,st(u.ok),u.note,u.pos.join(' ')])})});dl('extraction-'+stamp()+'.csv',csv(rows),'text/csv;charset=utf-8')});
+$('json').addEventListener('click',function(){var o={genere_le:new Date().toISOString(),outil:'Captain Soluce, extracteur de motifs',ioc_rearmes:last.refanged,ioc_desarmes_export:$('defang').checked,cles_fausses_masquees:$('hide').checked,
+ resultats:last.groups.map(function(g){return{motif:g.p.label,id:g.p.id,regex:g.p.src,options:g.p.flags||'',total:g.total,valeurs:g.uniq.map(function(u){return{valeur:defang(u.v,g.p.id),occurrences:u.n,controle:st(u.ok),note:u.note,positions:u.pos}})}})};
+ dl('extraction-'+stamp()+'.json',JSON.stringify(o,null,2),'application/json')});
+$('copy').addEventListener('click',function(){var b=this,t=last.groups.map(function(g){return g.uniq.map(function(u){return g.p.label+'\t'+defang(u.v,g.p.id)}).join('\n')}).join('\n');
+ function ok(){var o=b.textContent;b.textContent='Copié ✓';setTimeout(function(){b.textContent=o},1500)}
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+ function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';R.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}});
+$('anotxt').addEventListener('click',function(){dl('texte-pseudonymise-'+stamp()+'.txt',last.ano,'text/plain;charset=utf-8')});
+$('map').addEventListener('click',function(){dl('table-correspondance-'+stamp()+'.csv',csv([['Jeton','Valeur d\u2019origine','Motif']].concat(last.map)),'text/csv;charset=utf-8')});
+
+var MISP={url:['url','Network activity'],domain:['domain','Network activity'],ipv4:['ip-dst','Network activity'],ipv6:['ip-dst','Network activity'],hostport:['','Network activity'],email:['email','Payload delivery'],md5:['md5','Payload delivery'],sha1:['sha1','Payload delivery'],sha256:['sha256','Payload delivery'],sha384:['sha384','Payload delivery'],sha512:['sha512','Payload delivery'],cve:['vulnerability','External analysis'],ua:['user-agent','Network activity'],pathwin:['filename','Payload delivery'],pathunix:['filename','Payload delivery'],crypto:['btc','Financial fraud'],mac:['mac-address','Network activity'],attaque:['pattern-in-traffic','Network activity'],regkey:['regkey','Persistence mechanism']};
+$('misp').addEventListener('click',function(){
+ var rows=[['value','type','category','to_ids','comment']],seen={},sec=[];
+ last.groups.forEach(function(g){if(['webhook','connstr','basic','credurl','pwd','api','jwt','pem'].indexOf(g.p.id)>=0)g.uniq.forEach(function(u){sec.push(u.v)})});
+ last.groups.forEach(function(g){var M=MISP[g.p.id];if(!M)return;g.uniq.forEach(function(u){
+  if(u.ok===false)return;var v=u.v,t=M[0];
+  if(sec.some(function(x){return x.indexOf(v)>=0||v.indexOf(x)>=0})||/:\/\/[^\/@\s]+:[^\/@\s]+@/.test(v))return;
+  if(g.p.id==='crypto'){if(/^0x/.test(v))return}
+  if(g.p.id==='hostport'){var i=v.lastIndexOf(':'),h=v.slice(0,i).replace(/^\[|\]$/g,'');t=/^[\d.]+$/.test(h)||h.indexOf(':')>=0?'ip-dst|port':'hostname|port';v=h+'|'+v.slice(i+1)}
+  var priv=/privée|boucle|lien local|documentation|réservée|CGNAT|ULA|multicast/.test(u.note);
+  var ids=priv||['cve','ua','pathwin','pathunix','regkey','attaque','email'].indexOf(g.p.id)>=0?0:1;
+  if(seen[t+v])return;seen[t+v]=1;rows.push([v,t,M[1],ids,g.p.label+(u.note?' : '+u.note:'')])})});
+ if(rows.length<2){msg('Aucun IOC exportable vers MISP (les secrets et données personnelles ne sont pas exportés).','');return}
+ dl('misp-'+stamp()+'.csv',rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n'),'text/csv;charset=utf-8')});
+
+renderLib();stat();
+})();
+</script>
+</div>
+</div>
+<script>
+// Dans le site : pas de barre de défilement, et la page reçoit la hauteur de l'outil
+(function(){
+  if(window.parent===window)return;
+  document.documentElement.style.overflow='hidden';
+  var outil=document.getElementById('outil'),derniere=0;
+  function envoyer(){
+    var h=Math.ceil(outil.getBoundingClientRect().height);
+    if(h===derniere)return;
+    derniere=h;
+    window.parent.postMessage({type:'captain:hauteur',hauteur:h},'*');
+  }
+  new ResizeObserver(envoyer).observe(outil);
+  envoyer();
+})();
+</script>
+</body>
+</html>
