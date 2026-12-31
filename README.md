@@ -19,4 +19,4 @@ Le texte analysé reste dans le navigateur. Les adresses, clés et mots de passe
 
 ## Droits
 
-Code publié pour consultation. Aucune licence de réutilisation n’est accordée à ce jour.
+© 2026 CAPTAIN SOLUCE. Code sous licence [PolyForm Noncommercial 1.0.0](LICENSE) : vous pouvez l'utiliser, le modifier et le partager à des fins non commerciales, en conservant la mention « Required Notice » du fichier `LICENSE`. L'usage commercial demande un accord : voir [USAGE-COMMERCIAL.md](USAGE-COMMERCIAL.md).
