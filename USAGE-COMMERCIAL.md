@@ -18,7 +18,7 @@ Les conditions et la rémunération sont fixées au cas par cas. Demande : https
 
 Toute copie, modifiée ou non, doit être remise avec la licence ou son adresse, et avec cette ligne :
 
-> Required Notice: CAPTAIN-Regex, Copyright 2026 CAPTAIN SOLUCE (https://www.captainsoluce.fr)
+> Required Notice: CAPTAIN-Regex, Author: Vincent Pleux, Copyright 2026 Vincent Pleux and CAPTAIN SOLUCE (https://www.captainsoluce.fr)
 
 L'outil en ligne sur captainsoluce.fr reste utilisable par tous, entreprises comprises. Cette page concerne la reprise du code.
 
